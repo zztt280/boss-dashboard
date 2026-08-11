@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>外贸老板每日看板搭建教程</title>
+<style>
+  :root{
+    --bg:#f2f4f8; --card:#fff; --ink:#1f2937; --ink2:#5c6470; --line:#e3e6ec;
+    --pri:#1f4e79; --pri2:#2c6cab; --soft:#eaf0f7;
+    --ok:#1e7d46; --warn:#b45309; --bad:#c0392b;
+    --code-bg:#0f172a; --code-ink:#dbe4f0; --code-line:#2a3852;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.7}
+  .wrap{max-width:860px;margin:0 auto;padding:0 20px 60px}
+  /* Hero */
+  .hero{background:linear-gradient(135deg,#16324f 0%,#1f4e79 55%,#2c6cab 100%);color:#fff;padding:52px 20px 44px;text-align:center}
+  .hero h1{font-size:30px;font-weight:600;letter-spacing:1px}
+  .hero p{font-size:15px;color:#c9d9ea;margin-top:10px}
+  .hero .badges{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+  .hero .b{font-size:12px;padding:5px 12px;border-radius:99px;border:1px solid rgba(255,255,255,.35);color:#e6eef7}
+  .hero .demo{margin-top:20px;font-size:13px;color:#c9d9ea}
+  .hero .demo a{color:#fff;font-weight:500;text-decoration:underline;text-underline-offset:3px}
+  /* TOC */
+  .toc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 22px;margin:24px 0}
+  .toc h2{font-size:14px;color:var(--ink2);margin-bottom:10px;font-weight:500}
+  .toc ol{margin-left:20px}
+  .toc a{color:var(--pri);text-decoration:none;font-size:14px}
+  .toc a:hover{text-decoration:underline}
+  /* Sections */
+  section{margin-top:34px}
+  .stitle{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+  .snum{flex-shrink:0;width:34px;height:34px;border-radius:9px;background:var(--pri);color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600}
+  .stitle h2{font-size:22px;font-weight:600}
+  .sdesc{color:var(--ink2);font-size:14px;margin:4px 0 16px 46px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 24px;margin-top:14px}
+  .card h3{font-size:16px;font-weight:600;margin-bottom:10px}
+  .card h4{font-size:14px;font-weight:600;margin:16px 0 6px;color:var(--pri)}
+  .card p{margin:8px 0}
+  .card ul,.card ol{margin:8px 0 8px 22px}
+  .card li{margin:5px 0}
+  .arch{display:flex;flex-direction:column;gap:4px;align-items:stretch}
+  .arch .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}
+  .arch .node{flex:1 1 130px;min-width:130px;border-radius:10px;padding:10px 12px;text-align:center;font-size:13px;border:1px solid}
+  .arch .arr{text-align:center;color:var(--ink2);font-size:13px;line-height:1}
+  .n1{background:#eaf2e7;border-color:#9cbf8d;color:#3f6b2f}
+  .n2{background:var(--soft);border-color:#b9cfe8;color:var(--pri)}
+  .n3{background:#f9ece4;border-color:#e0b39a;color:#9c5427}
+  .n4{background:#f7efdd;border-color:#dcc58e;color:#8a6d2f}
+  .n5{background:#fdecea;border-color:#e8b4ae;color:var(--bad)}
+  table{width:100%;border-collapse:collapse;margin:10px 0;font-size:13.5px}
+  th{background:var(--soft);font-weight:600;text-align:left;padding:9px 12px;border:1px solid var(--line);color:var(--pri)}
+  td{padding:9px 12px;border:1px solid var(--line);vertical-align:top}
+  tr:nth-child(even) td{background:#fafbfd}
+  /* Code blocks */
+  pre{position:relative;background:var(--code-bg);color:var(--code-ink);border-radius:10px;padding:16px 18px;overflow-x:auto;font-family:Consolas,"Courier New",monospace;font-size:13px;line-height:1.65;margin:10px 0}
+  pre code{font-family:inherit}
+  .cp{position:absolute;top:10px;right:10px;background:#243248;color:#c3d2e5;border:1px solid var(--code-line);border-radius:6px;font-size:11px;padding:4px 10px;cursor:pointer;font-family:inherit}
+  .cp:hover{background:#31435f}
+  .tip{background:#fff8e6;border:1px solid #eccf8a;border-radius:10px;padding:12px 16px;font-size:13.5px;margin:12px 0;color:#7a5c17}
+  .warnbox{background:#fdecea;border:1px solid #e8b4ae;border-radius:10px;padding:12px 16px;font-size:13.5px;margin:12px 0;color:#8e2f24}
+  .okbox{background:#e7f4ea;border:1px solid #9cc7a8;border-radius:10px;padding:12px 16px;font-size:13.5px;margin:12px 0;color:#2e6b43}
+  .flow{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+  .flow .line{display:flex;align-items:flex-start;gap:12px}
+  .flow .t{flex-shrink:0;width:120px;font-size:12px;font-weight:600;color:var(--pri);padding-top:2px}
+  .flow .c{flex:1;font-size:13.5px;color:var(--ink2)}
+  @media(max-width:640px){
+    .hero h1{font-size:24px}
+    .sdesc{margin-left:0}
+    .stitle h2{font-size:19px}
+    .card{padding:16px}
+    pre{font-size:12px;padding:14px 12px}
+    .flow .line{flex-direction:column;gap:2px}
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>外贸老板每日看板搭建教程</h1>
+  <p>从零到一：可视化看板 + 在线链接 + 每日自动更新 + 微信 / 飞书双渠道推送</p>
+  <div class="badges">
+    <span class="b">① 搭建看板</span>
+    <span class="b">② 在线链接</span>
+    <span class="b">③ 每日自动更新</span>
+    <span class="b">④ 微信 + 飞书推送</span>
+  </div>
+  <div class="demo">先看成品效果：<a href="dashboard.html">👉 打开外贸经营看板 Demo</a></div>
+</div>
+
+<div class="wrap">
+
+  <div class="toc">
+    <h2>目录</h2>
+    <ol>
+      <li><a href="#arch">整体架构（先看全貌）</a></li>
+      <li><a href="#s1">第一步：搭建看板页面</a></li>
+      <li><a href="#s2">第二步：发布为在线链接（临时 / 永久两方案）</a></li>
+      <li><a href="#s3">第三步：每日自动更新数据</a></li>
+      <li><a href="#s4">第四步：推送到微信和飞书</a></li>
+      <li><a href="#faq">常见问题排查</a></li>
+      <li><a href="#appendix">附录：命令速查 + 每日闭环</a></li>
+    </ol>
+  </div>
+
+  <section id="arch">
+    <div class="stitle"><span class="snum">0</span><h2>整体架构</h2></div>
+    <p class="sdesc">核心思想：把"看数据"这件事自动化——你只负责每天早上看推送，点链接进看板，处理红灯事项。</p>
+    <div class="card">
+      <div class="arch">
+        <div class="row">
+          <div class="node n1">① 数据源<br>国际站后台<br>询盘 / P4P / 订单</div>
+          <div class="node n2">② 自动采集<br>定时任务<br>每天 08:00</div>
+          <div class="node n3">③ 看板页面<br>HTML 单文件<br>KPI / 趋势 / 红灯</div>
+          <div class="node n4">④ 发布在线<br>永久 or 临时<br>链接随时打开</div>
+          <div class="node n5">⑤ 推送<br>微信 + 飞书<br>速报 + 链接</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="s1">
+    <div class="stitle"><span class="snum">1</span><h2>搭建看板页面</h2></div>
+    <p class="sdesc">约 30 分钟 · 不需要会写代码，复制粘贴即可</p>
+
+    <div class="card">
+      <h3>技术选型：为什么用单文件 HTML？</h3>
+      <ul>
+        <li><b>零依赖</b>：一个 <code>.html</code> 文件，浏览器直接打开，不需要安装任何软件</li>
+        <li><b>零构建</b>：不需要 npm、不需要编译，改完保存即生效</li>
+        <li><b>随处放</b>：本地、GitHub、任何静态托管都能跑</li>
+        <li><b>图表现成</b>：Chart.js 免费图表库，一行 CDN 引入</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>看板包含 4 个区域</h3>
+      <table>
+        <tr><th>区域</th><th>内容</th></tr>
+        <tr><td>KPI 指标卡</td><td>询盘数、回复率、广告消耗、ROI、应收逾期、纠纷率（带环比和状态灯）</td></tr>
+        <tr><td>趋势图</td><td>近 30 天曝光 / 询盘走势（柱状 + 折线双轴）</td></tr>
+        <tr><td>健康面板</td><td>P4P 投放健康度（消耗 vs 预算、CPC、单询盘成本）</td></tr>
+        <tr><td>红灯事项</td><td>超时询盘、逾期账款、物流滞留——今天必须处理的事</td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>核心代码骨架</h3>
+      <pre id="c1"><button class="cp" data-copy="c1">复制</button><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="zh-CN"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;title&gt;外贸经营看板&lt;/title&gt;
+  &lt;!-- 图表库：一行 CDN 引入 --&gt;
+  &lt;script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"&gt;&lt;/script&gt;
+  &lt;style&gt;
+    /* KPI 卡、面板、表格样式（约 100 行，见成品文件） */
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;!-- ① KPI 指标卡 --&gt;
+  &lt;div class="kpis"&gt;
+    &lt;div class="kpi"&gt;
+      &lt;div class="n"&gt;新增询盘&lt;/div&gt;
+      &lt;div class="v"&gt;18&lt;/div&gt;              &lt;!-- 数值 --&gt;
+      &lt;div class="d up"&gt;↑ 12% vs 昨日&lt;/div&gt;  &lt;!-- 环比 --&gt;
+    &lt;/div&gt;
+    &lt;!-- ... 其余 5 个 KPI 同结构 ... --&gt;
+  &lt;/div&gt;
+
+  &lt;!-- ② 趋势图：一个 canvas 就够 --&gt;
+  &lt;div class="panel"&gt;
+    &lt;h3&gt;近 30 天 · 曝光 / 询盘趋势&lt;/h3&gt;
+    &lt;canvas id="trend"&gt;&lt;/canvas&gt;
+  &lt;/div&gt;
+
+  &lt;script&gt;
+    // ③ 初始化图表
+    new Chart(document.getElementById('trend'), {
+      data: {
+        labels: ['7/15','7/16', /* ...30天... */],
+        datasets: [
+          { type:'bar', label:'曝光', data:[4200,4300,/* ... */] },
+          { type:'line', label:'询盘', data:[15,16,/* ... */] }
+        ]
+      },
+      options: { responsive:true, maintainAspectRatio:false }
+    });
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      <div class="tip">💡 <b>双视图技巧</b>：老板视图（总览）和团队视图（分工）用两个 <code>&lt;section&gt;</code> + 顶部 tab 切换即可，同一份数据两种呈现，代码量增加很少。</div>
+    </div>
+  </section>
+
+  <section id="s2">
+    <div class="stitle"><span class="snum">2</span><h2>发布为在线链接</h2></div>
+    <p class="sdesc">两种方案，先看对比再选</p>
+
+    <div class="card">
+      <table>
+        <tr><th></th><th>方案 A：临时隧道（cloudflared）</th><th>方案 B：GitHub Pages（永久）</th></tr>
+        <tr><td>需要账号</td><td>❌ 不需要</td><td>✅ GitHub 账号（免费）</td></tr>
+        <tr><td>链接有效期</td><td>电脑开机期间有效，重启失效</td><td>永久有效</td></tr>
+        <tr><td>适合场景</td><td>快速演示、测试</td><td>长期使用、分享给学员</td></tr>
+        <tr><td>成本 / 稳定性</td><td>免费 / 一般（依赖本机在线）</td><td>免费 / 高</td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>方案 A：临时隧道（3 分钟跑起来）</h3>
+      <h4>第 1 步：安装 cloudflared（Windows 一条命令）</h4>
+      <pre id="c2"><button class="cp" data-copy="c2">复制</button><code>winget install --id Cloudflare.cloudflared --accept-source-agreements --accept-package-agreements</code></pre>
+      <div class="tip">下载超时的备选：浏览器打开 github.com/cloudflare/cloudflared/releases 手动下载 <code>cloudflared-windows-amd64.exe</code>。</div>
+      <h4>第 2 步：本地起网页服务（把看板目录变成网站）</h4>
+      <pre id="c3"><button class="cp" data-copy="c3">复制</button><code>python -m http.server 8080 --directory "D:\你的看板目录"</code></pre>
+      <p>验证：浏览器打开 <code>http://127.0.0.1:8080/dashboard.html</code> 能看到看板。</p>
+      <h4>第 3 步：开隧道，拿到公网链接</h4>
+      <pre id="c4"><button class="cp" data-copy="c4">复制</button><code>cloudflared tunnel --url http://127.0.0.1:8080</code></pre>
+      <p>看到这行就成功了：</p>
+      <pre id="c5"><button class="cp" data-copy="c5">复制</button><code>Your quick Tunnel has been created! Visit it at:
+https://xxx-random-words.trycloudflare.com</code></pre>
+      <h4>第 4 步：访问链接</h4>
+      <p>访问 <code>https://xxx-random-words.trycloudflare.com/dashboard.html</code>，把链接发给任何人，都能打开你的看板。</p>
+    </div>
+
+    <div class="card">
+      <h3>方案 B：GitHub Pages（永久链接，推荐长期用）</h3>
+      <ol>
+        <li>注册 GitHub 账号（免费）→ 右上角 + → New repository → 名称随意（如 <code>my-dashboard</code>）→ 选 <b>Public</b> → Create</li>
+        <li>仓库首页 → Add file → Upload files → 把 <code>dashboard.html</code> 拖进去 → Commit changes</li>
+        <li>仓库 Settings → 左侧 Pages → Source 选 <code>Deploy from a branch</code> → 分支选 <code>main</code> → Save</li>
+        <li>等 1~2 分钟，永久链接就是：<code>https://你的用户名.github.io/my-dashboard/dashboard.html</code></li>
+      </ol>
+      <div class="tip">💡 以后更新数据：GitHub 仓库 → 编辑 dashboard.html → 保存，链接自动更新，不用重新部署。</div>
+    </div>
+  </section>
+
+  <section id="s3">
+    <div class="stitle"><span class="snum">3</span><h2>每日自动更新数据</h2></div>
+    <p class="sdesc">让机器人替你改数字——这是全流程自动化的关键</p>
+
+    <div class="card">
+      <h3>数据从哪来？两种方式</h3>
+      <table>
+        <tr><th>方式</th><th>说明</th><th>适合</th></tr>
+        <tr><td><b>AI 自动抓取</b>（推荐）</td><td>用 AI 助手（如 Accio Work）每天定时登录国际站后台，抓取询盘 / 广告 / 订单数据，自动更新看板</td><td>有 AI 助手可用的人</td></tr>
+        <tr><td>手工维护数据文件</td><td>每天把最新数字填进页面里的数据区（或单独的 data.js），保存即刷新</td><td>想先手动跑通的人</td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>更新的本质：把数字抽出来</h3>
+      <p>看板里的数字不是"写死"的——把它们放在页面顶部的数据区：</p>
+      <pre id="c6"><button class="cp" data-copy="c6">复制</button><code>var DATA = {
+  inq: 18,          // 今日询盘
+  replyRate: 0.96,  // 回复率
+  adSpend: 1240,    // 广告消耗
+  roas: 4.2,        // ROI
+  overdue: 32000,   // 逾期金额
+  dispute: 0.008,   // 纠纷率
+  // ... 红灯事项数组
+};</code></pre>
+      <p>每天只要改这几个数字，看板就全部更新。<b>自动化的目标就是：让机器人替你改这些数字。</b></p>
+    </div>
+
+    <div class="card">
+      <h3>定时任务怎么配</h3>
+      <h4>方式 1：AI 助手定时任务（推荐，最省心）</h4>
+      <p>在 Accio Work 里创建一个定时任务，每天 08:00 自动执行：</p>
+      <ol>
+        <li>抓取国际站后台数据（询盘、P4P 消耗、订单状态）</li>
+        <li>用抓到的数据更新看板文件</li>
+        <li>重新发布 / 推送消息到微信飞书</li>
+      </ol>
+      <h4>方式 2：Windows 任务计划程序（纯本地方案）</h4>
+      <ol>
+        <li>把"抓取 + 更新 + 推送"写成一个脚本（如 <code>daily_update.py</code>）</li>
+        <li>开始菜单搜索"任务计划程序" → 创建基本任务</li>
+        <li>触发器：每天 08:00 → 操作：启动程序，选 <code>python</code>，参数填脚本路径</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="s4">
+    <div class="stitle"><span class="snum">4</span><h2>推送到微信和飞书</h2></div>
+    <p class="sdesc">每天早上，两个 App 各收到一条"今日经营速报"，内含看板链接，点开即看</p>
+
+    <div class="card">
+      <h3>飞书：群机器人 Webhook（最简单，2 分钟）</h3>
+      <h4>第 1 步：创建机器人</h4>
+      <p>飞书群里 → 设置 → 群机器人 → 添加机器人 → <b>自定义机器人</b> → 复制 Webhook 地址（形如 <code>https://open.feishu.cn/open-apis/bot/v2/hook/xxx</code>）。</p>
+      <h4>第 2 步：推送一条富文本卡片（含指标 + 看板链接）</h4>
+      <pre id="c7"><button class="cp" data-copy="c7">复制</button><code>curl -X POST "https://open.feishu.cn/open-apis/bot/v2/hook/你的Webhook" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "msg_type": "interactive",
+    "card": {
+      "config": { "wide_screen_mode": true },
+      "header": {
+        "title": { "tag": "plain_text", "content": "📊 今日经营速报 8月13日" },
+        "template": "orange"
+      },
+      "elements": [
+        { "tag": "div", "text": { "tag": "lark_md",
+          "content": "**询盘** 18（↑12%）  **回复率** 96%\n**广告消耗** ¥1,240 ⚠超预算  **ROI** 4.2\n**应收逾期** ¥32,000 ⚠3笔  **纠纷率** 0.8%" } },
+        { "tag": "div", "text": { "tag": "lark_md",
+          "content": "🔴 **今日 4 项红灯**：2 条询盘超时、1 笔逾期、1 单物流滞留" } },
+        { "tag": "action", "actions": [
+          { "tag": "button", "text": { "tag": "plain_text", "content": "打开完整看板" },
+            "type": "primary",
+            "url": "https://你的用户名.github.io/my-dashboard/dashboard.html" }
+        ]}
+      ]
+    }
+  }'</code></pre>
+      <div class="warnbox">⚠ 群机器人安全设置里建议加"关键词"（如"速报"），防止外人乱调你的 Webhook。</div>
+    </div>
+
+    <div class="card">
+      <h3>微信：三种方案对比</h3>
+      <table>
+        <tr><th>方案</th><th>原理</th><th>适合</th><th>成本</th></tr>
+        <tr><td><b>企业微信群机器人</b></td><td>企业微信群的 Webhook，和飞书流程一样</td><td>有企业微信的团队</td><td>免费</td></tr>
+        <tr><td><b>Server酱</b>（sct.ftqq.com）</td><td>微信扫码关注公众号 → 网站转发消息到你的微信</td><td>个人微信，最流行</td><td>免费额度</td></tr>
+        <tr><td><b>PushPlus</b>（pushplus.plus）</td><td>同上模式，国内稳定</td><td>个人微信备选</td><td>免费额度</td></tr>
+      </table>
+
+      <h4>Server酱 用法（推荐，个人微信也能收）</h4>
+      <ol>
+        <li>打开 sct.ftqq.com → 微信扫码登录 → 复制你的 <b>SendKey</b></li>
+        <li>推送一条消息：</li>
+      </ol>
+      <pre id="c8"><button class="cp" data-copy="c8">复制</button><code>curl "https://sctapi.ftqq.com/你的SendKey.send" \
+  -d "title=📊 今日经营速报" \
+  -d "desp=**询盘** 18（↑12%）  **回复率** 96%
+🔴 今日 4 项红灯，点击查看：
+[打开完整看板](https://你的用户名.github.io/my-dashboard/dashboard.html)"</code></pre>
+
+      <h4>企业微信群机器人</h4>
+      <p>企业微信群里 → 群设置 → 群机器人 → 添加 → 复制 Webhook，然后：</p>
+      <pre id="c9"><button class="cp" data-copy="c9">复制</button><code>curl -X POST "https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=你的Key" \
+  -H "Content-Type: application/json" \
+  -d '{"msgtype":"markdown","markdown":{"content":"**今日经营速报**\n> 询盘 18（↑12%）· 回复率 96%\n> 🔴 4 项红灯，点击查看\n> [打开完整看板](https://你的用户名.github.io/my-dashboard/dashboard.html)"}}'</code></pre>
+    </div>
+
+    <div class="card">
+      <h3>每日推送内容模板（可直接改）</h3>
+      <pre id="c10"><button class="cp" data-copy="c10">复制</button><code>📊 今日经营速报（8月13日）
+─────────────────
+询盘 18 ↑12%   回复率 96%
+消耗 ¥1,240 ⚠超预算   ROI 4.2
+应收逾期 ¥32,000 ⚠   纠纷率 0.8%
+─────────────────
+🔴 今日 4 项红灯：
+  · 询盘 #4821 超 24H 未回（意大利买家）
+  · 应收 A-018 逾期 5 天 ¥18,000
+  · 订单 SO-1023 物流滞留 3 天
+  · P4P 关键词 solar panel 5kw 零询盘
+👉 点击查看完整看板：[链接]</code></pre>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="stitle"><span class="snum">5</span><h2>常见问题排查</h2></div>
+    <div class="card">
+      <table>
+        <tr><th>问题</th><th>原因</th><th>解决</th></tr>
+        <tr><td>链接打不开</td><td>临时隧道依赖电脑在线；或电脑已关机</td><td>换方案 B（GitHub Pages 永久链接）</td></tr>
+        <tr><td>链接 404</td><td>路径不对，少了 dashboard.html</td><td>确认链接末尾完整路径</td></tr>
+        <tr><td>端口被占用</td><td>8080 已被别的程序使用</td><td>换端口：<code>python -m http.server 8081</code>，隧道 URL 同步改</td></tr>
+        <tr><td>cloudflared 下载超时</td><td>GitHub 网络慢</td><td>浏览器手动下载 exe；或换 winget 重试</td></tr>
+        <tr><td>抓取不到数据</td><td>国际站登录态过期</td><td>重新登录后台，再触发一次定时任务</td></tr>
+        <tr><td>微信收不到推送</td><td>Server酱免费额度用完</td><td>换 PushPlus，或升级付费</td></tr>
+        <tr><td>飞书推送 401</td><td>Webhook 安全设置拦截</td><td>检查机器人安全设置（IP/关键词），或重新生成 Webhook</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section id="appendix">
+    <div class="stitle"><span class="snum">6</span><h2>附录：命令速查 + 每日闭环</h2></div>
+
+    <div class="card">
+      <h3>命令速查</h3>
+      <pre id="c11"><button class="cp" data-copy="c11">复制</button><code># 1. 本地起服务
+python -m http.server 8080 --directory "D:\你的看板目录"
+
+# 2. 开临时隧道
+cloudflared tunnel --url http://127.0.0.1:8080
+
+# 3. 验证本地看板（浏览器打开）
+http://127.0.0.1:8080/dashboard.html
+
+# 4. 飞书推送（群机器人）
+curl -X POST "https://open.feishu.cn/open-apis/bot/v2/hook/你的Webhook" \
+  -H "Content-Type: application/json" \
+  -d '{"msg_type":"text","content":{"text":"📊 今日经营速报，点击查看：链接"}}'
+
+# 5. Server酱推送到个人微信
+curl "https://sctapi.ftqq.com/你的SendKey.send" \
+  -d "title=今日经营速报" -d "desp=内容+链接"</code></pre>
+    </div>
+
+    <div class="card">
+      <h3>总结：你的每日闭环</h3>
+      <div class="flow">
+        <div class="line"><span class="t">08:00 定时任务</span><span class="c">自动抓取国际站数据（询盘 / 广告 / 订单）→ 更新看板数字 → 重新发布</span></div>
+        <div class="line"><span class="t">推送飞书</span><span class="c">速报卡片 + 看板链接</span></div>
+        <div class="line"><span class="t">推送微信</span><span class="c">速报消息 + 看板链接</span></div>
+        <div class="line"><span class="t">08:05 你打开手机</span><span class="c">看速报 → 点链接进看板 → 只处理红灯事项（超时询盘、逾期、异常消耗）</span></div>
+      </div>
+      <div class="okbox">✅ 一天 5 分钟，全部经营状态尽在掌握。</div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  // 代码块复制按钮
+  document.querySelectorAll('.cp').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var pre = document.getElementById(btn.getAttribute('data-copy'));
+      var txt = pre.innerText.replace(/^复制\n?/, '');
+      navigator.clipboard.writeText(txt).then(function(){
+        btn.textContent = '已复制 ✓';
+        setTimeout(function(){ btn.textContent = '复制'; }, 1500);
+      });
+    });
+  });
+</script>
+</body>
+</html>
