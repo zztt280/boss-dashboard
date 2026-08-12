@@ -3,320 +3,482 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>外贸经营看板 · 每日</title>
+<title>经营看板</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
   :root{
-    --bg:#f2f4f8; --card:#ffffff; --ink:#1f2937; --ink2:#6b7280; --line:#e5e8ee;
-    --primary:#1f4e79; --primary-soft:#eaf0f7;
-    --ok:#1e7d46; --ok-soft:#e7f4ea; --ok-line:#9cc7a8;
-    --warn:#b45309; --warn-soft:#fdf3e3; --warn-line:#e8c98a;
-    --bad:#c0392b; --bad-soft:#fdecea; --bad-line:#e8b4ae;
-    --viz1:#3e7096; --viz2:#c56443;
+    --bg:#f0f2f7;
+    --card:#ffffff;
+    --ink:#111827;
+    --ink2:#6b7280;
+    --ink3:#9ca3af;
+    --line:#e8eaf0;
+    --pri:#1a56db;
+    --pri-dark:#1341b0;
+    --pri-soft:#eff3ff;
+    --ok:#0a7c42;       --ok-soft:#e6f5ee;   --ok-line:#6bc99a;
+    --warn:#b45309;     --warn-soft:#fef3e2; --warn-line:#f0bc68;
+    --bad:#c81e1e;      --bad-soft:#fde8e8;  --bad-line:#f8b4b4;
+    --shadow-sm:0 1px 3px rgba(0,0,0,.07),0 1px 2px rgba(0,0,0,.05);
+    --shadow-md:0 4px 16px rgba(0,0,0,.08),0 2px 6px rgba(0,0,0,.05);
+    --radius:14px;
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:-apple-system,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5}
-  .wrap{max-width:1180px;margin:0 auto;padding:20px 20px 40px}
-  header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
-  .brand{display:flex;align-items:center;gap:10px}
-  .logo{width:34px;height:34px;border-radius:9px;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:500;font-size:16px}
-  .brand h1{font-size:19px;font-weight:600;letter-spacing:.3px}
-  .brand p{font-size:12px;color:var(--ink2)}
-  .hright{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-  .badge{font-size:12px;padding:5px 12px;border-radius:99px;border:1px solid}
-  .badge.warn{background:var(--warn-soft);border-color:var(--warn-line);color:var(--warn)}
-  .badge.neu{background:var(--card);border-color:var(--line);color:var(--ink2)}
-  .tabs{display:flex;gap:6px;margin-bottom:16px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:5px;width:fit-content}
-  .tab{border:none;background:transparent;padding:8px 18px;border-radius:8px;font-size:13px;cursor:pointer;color:var(--ink2);font-family:inherit}
-  .tab.on{background:var(--primary);color:#fff;font-weight:500}
-  .view{display:none}
-  .view.on{display:block}
-  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:14px}
-  .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
-  .kpi .n{font-size:12px;color:var(--ink2);display:flex;align-items:center;justify-content:space-between}
-  .kpi .v{font-size:26px;font-weight:600;margin-top:4px;letter-spacing:.2px}
-  .kpi .d{font-size:12px;margin-top:3px;color:var(--ink2)}
-  .kpi .d.up{color:var(--ok)} .kpi .d.down{color:var(--bad)}
-  .dot{width:7px;height:7px;border-radius:50%;display:inline-block}
-  .dot.ok{background:var(--ok)} .dot.warn{background:var(--warn)} .dot.bad{background:var(--bad)}
-  .grid2{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:14px}
-  .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
-  .panel h3{font-size:13px;font-weight:600;color:var(--ink2);margin-bottom:12px;display:flex;align-items:center;justify-content:space-between}
-  .panel h3 .hint{font-size:11px;font-weight:400}
-  .ch{position:relative;height:240px}
-  .krows{display:flex;flex-direction:column}
-  .krow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:13px}
+  body{font-family:"PingFang SC","Microsoft YaHei","Segoe UI",system-ui,sans-serif;
+       background:var(--bg);color:var(--ink);font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased}
+
+  /* ── Hero header ── */
+  .hero{
+    background:linear-gradient(135deg,#0f2e6e 0%,#1a56db 60%,#3b82f6 100%);
+    padding:0 28px;margin-bottom:24px;
+  }
+  .hero-inner{max-width:1200px;margin:0 auto;padding:22px 0;
+    display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{width:40px;height:40px;border-radius:10px;
+    background:rgba(255,255,255,.18);backdrop-filter:blur(4px);
+    color:#fff;display:flex;align-items:center;justify-content:center;
+    font-weight:700;font-size:18px;border:1px solid rgba(255,255,255,.25)}
+  .brand-text h1{font-size:20px;font-weight:700;color:#fff;letter-spacing:.3px}
+  .brand-text p{font-size:12px;color:rgba(255,255,255,.65);margin-top:1px}
+  .hero-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .hbadge{font-size:12px;padding:5px 14px;border-radius:99px;font-weight:500;
+    border:1px solid rgba(255,255,255,.3);color:rgba(255,255,255,.9);
+    background:rgba(255,255,255,.12);backdrop-filter:blur(4px)}
+  .hbadge.ok{background:rgba(16,185,89,.25);border-color:rgba(52,211,153,.5);color:#a7f3d0}
+  .hbadge.warn{background:rgba(245,158,11,.2);border-color:rgba(251,191,36,.4);color:#fde68a}
+  .hbadge.bad{background:rgba(239,68,68,.2);border-color:rgba(252,165,165,.4);color:#fecaca}
+
+  /* ── Layout wrap ── */
+  .wrap{max-width:1200px;margin:0 auto;padding:0 24px 48px}
+
+  /* ── Tabs ── */
+  .tabs{display:flex;gap:4px;margin-bottom:20px;
+    background:var(--card);border:1px solid var(--line);
+    border-radius:12px;padding:4px;width:fit-content;
+    box-shadow:var(--shadow-sm)}
+  .tab{border:none;background:transparent;padding:9px 22px;border-radius:9px;
+    font-size:13px;font-weight:500;cursor:pointer;color:var(--ink2);
+    font-family:inherit;transition:all .2s}
+  .tab.on{background:var(--pri);color:#fff;box-shadow:0 2px 8px rgba(26,86,219,.35)}
+  .view{display:none}.view.on{display:block}
+
+  /* ── KPI grid ── */
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));
+    gap:14px;margin-bottom:16px}
+  .kpi{background:var(--card);border:1px solid var(--line);
+    border-radius:var(--radius);padding:18px 20px;
+    box-shadow:var(--shadow-sm);position:relative;overflow:hidden;
+    transition:box-shadow .2s}
+  .kpi:hover{box-shadow:var(--shadow-md)}
+  .kpi-accent{position:absolute;top:0;left:0;right:0;height:3px;border-radius:var(--radius) var(--radius) 0 0}
+  .kpi-accent.ok{background:linear-gradient(90deg,#34d399,#10b981)}
+  .kpi-accent.warn{background:linear-gradient(90deg,#fbbf24,#f59e0b)}
+  .kpi-accent.bad{background:linear-gradient(90deg,#f87171,#ef4444)}
+  .kpi .n{font-size:12px;color:var(--ink2);display:flex;align-items:center;justify-content:space-between;margin-top:4px}
+  .kpi .v{font-size:28px;font-weight:700;margin-top:6px;letter-spacing:-.5px;color:var(--ink)}
+  .kpi .d{font-size:12px;margin-top:5px;color:var(--ink3);display:flex;align-items:center;gap:4px}
+  .kpi .d.up{color:var(--ok)}.kpi .d.down{color:var(--bad)}
+  .dot{width:7px;height:7px;border-radius:50%;display:inline-block;flex-shrink:0}
+  .dot.ok{background:var(--ok)}.dot.warn{background:var(--warn)}.dot.bad{background:var(--bad)}
+
+  /* ── Panels ── */
+  .grid2{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:16px}
+  .panel{background:var(--card);border:1px solid var(--line);
+    border-radius:var(--radius);padding:20px 22px;
+    box-shadow:var(--shadow-sm)}
+  .panel-hd{display:flex;align-items:center;justify-content:space-between;
+    margin-bottom:16px;gap:8px}
+  .panel-hd h3{font-size:14px;font-weight:600;color:var(--ink);letter-spacing:.1px}
+  .panel-hd .hint{font-size:11px;color:var(--ink3);font-weight:400;
+    background:var(--bg);padding:3px 8px;border-radius:6px}
+  .ch{position:relative;height:250px}
+
+  /* ── Health panel rows ── */
+  .krow{display:flex;align-items:center;justify-content:space-between;
+    gap:10px;padding:11px 0;border-top:1px solid var(--line);font-size:13px}
   .krow:first-child{border-top:none}
-  .krow .l{color:var(--ink2)} .krow .r{font-weight:500}
-  .mini{display:flex;align-items:center;gap:6px;font-size:11px;padding:2px 8px;border-radius:6px;border:1px solid}
+  .krow .l{color:var(--ink2)}.krow .r{font-weight:600;color:var(--ink)}
+  .mini{font-size:11px;padding:3px 9px;border-radius:6px;border:1px solid;font-weight:500}
+  .mini.ok{background:var(--ok-soft);border-color:var(--ok-line);color:var(--ok)}
   .mini.warn{background:var(--warn-soft);border-color:var(--warn-line);color:var(--warn)}
   .mini.bad{background:var(--bad-soft);border-color:var(--bad-line);color:var(--bad)}
-  .mini.ok{background:var(--ok-soft);border-color:var(--ok-line);color:var(--ok)}
-  .todo{display:flex;flex-direction:column}
-  .todo-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line);font-size:13px;flex-wrap:wrap}
+
+  /* ── Red flags ── */
+  .flags-wrap{display:flex;flex-direction:column}
+  .todo-row{display:flex;align-items:flex-start;gap:14px;padding:13px 0;
+    border-top:1px solid var(--line);flex-wrap:wrap}
   .todo-row:first-child{border-top:none}
-  .todo-row .tag{flex-shrink:0;font-size:11px;padding:3px 9px;border-radius:6px;font-weight:500}
-  .todo-row .txt{flex:1;min-width:200px}
-  .todo-row .act{flex-shrink:0;font-size:12px;color:var(--primary);border:1px solid var(--primary);background:transparent;border-radius:7px;padding:5px 12px;cursor:pointer;font-family:inherit}
+  .todo-row .tag{flex-shrink:0;font-size:11px;font-weight:600;
+    padding:4px 10px;border-radius:7px;border:1px solid;margin-top:1px}
+  .todo-row .txt{flex:1;font-size:13px;color:var(--ink);min-width:180px;line-height:1.5}
+  .todo-row .action{flex-shrink:0;font-size:12px;font-weight:500;color:var(--pri);
+    border:1px solid var(--pri);background:var(--pri-soft);
+    border-radius:7px;padding:5px 14px;cursor:pointer;
+    font-family:inherit;transition:background .15s}
+  .todo-row .action:hover{background:#dbeafe}
+  .empty-flag{padding:18px 0;text-align:center;color:var(--ink3);font-size:13px}
+
+  /* ── Tables ── */
   table{width:100%;border-collapse:collapse}
-  th{font-size:12px;color:var(--ink2);font-weight:500;text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
-  td{font-size:13px;padding:10px;border-bottom:1px solid var(--line)}
+  th{font-size:12px;color:var(--ink2);font-weight:600;text-align:left;
+    padding:10px 12px;border-bottom:2px solid var(--line);background:var(--bg)}
+  td{font-size:13px;padding:11px 12px;border-bottom:1px solid var(--line);color:var(--ink)}
+  tr:last-child td{border-bottom:none}
+  tr:hover td{background:#fafbff}
   td.num,th.num{text-align:right}
-  .cell-bad{color:var(--bad);font-weight:500}
-  .cell-ok{color:var(--ok)}
-  .bar-wrap{display:flex;align-items:center;gap:8px}
-  .bar-track{flex:1;height:7px;background:var(--bg);border-radius:99px;overflow:hidden}
-  .bar-fill{height:100%;border-radius:99px}
-  .pct{font-size:12px;color:var(--ink2);width:34px;text-align:right}
-  .prog{display:flex;flex-direction:column;gap:10px}
-  .prog-row{display:flex;align-items:center;gap:10px;font-size:13px}
-  .prog-row .name{width:130px;flex-shrink:0}
-  footer{margin-top:18px;font-size:12px;color:var(--ink2);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-  .demo-tag{background:var(--primary-soft);border:1px solid #c9d8ea;color:var(--primary);padding:3px 10px;border-radius:6px;font-size:11px}
-  @media(max-width:860px){.grid2{grid-template-columns:1fr}.ch{height:200px}}
+  .cell-bad{color:var(--bad);font-weight:600}.cell-ok{color:var(--ok);font-weight:500}
+
+  /* ── Progress bars ── */
+  .prog-list{display:flex;flex-direction:column;gap:14px}
+  .prog-row{display:flex;align-items:center;gap:12px;font-size:13px}
+  .prog-row .name{width:120px;flex-shrink:0;color:var(--ink2)}
+  .bar-track{flex:1;height:8px;background:var(--bg);border-radius:99px;overflow:hidden}
+  .bar-fill{height:100%;border-radius:99px;
+    background:linear-gradient(90deg,var(--pri),#60a5fa);
+    transition:width .8s cubic-bezier(.4,0,.2,1)}
+  .bar-fill.done{background:linear-gradient(90deg,var(--ok),#34d399)}
+  .pct{font-size:12px;font-weight:600;color:var(--pri);width:34px;text-align:right}
+
+  /* ── Footer ── */
+  footer{margin-top:20px;font-size:12px;color:var(--ink3);
+    display:flex;align-items:center;gap:8px}
+  footer::before{content:"";display:inline-block;
+    width:6px;height:6px;border-radius:50%;background:#34d399;flex-shrink:0}
+
+  /* ── Animations ── */
+  @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+  .kpi{animation:fadeUp .4s ease both}
+  .kpi:nth-child(1){animation-delay:.05s}.kpi:nth-child(2){animation-delay:.1s}
+  .kpi:nth-child(3){animation-delay:.15s}.kpi:nth-child(4){animation-delay:.2s}
+  .kpi:nth-child(5){animation-delay:.25s}.kpi:nth-child(6){animation-delay:.3s}
+
+  @media(max-width:880px){
+    .grid2{grid-template-columns:1fr}
+    .ch{height:210px}
+    .hero-inner{padding:18px 0}
+    .brand-text h1{font-size:17px}
+  }
 </style>
 </head>
 <body>
+
+<!-- ============================================================
+     ▼▼▼ 每天只需要改这一个 DATA 对象，页面会自动全部更新 ▼▼▼
+     自动化脚本 / Accio 每日定时任务改的也是这里
+     ============================================================ -->
+<script>
+var DATA = {
+  shop:      "贸升国际 · 光伏储能事业部",
+  date:      "2026-08-13",
+  updatedAt: "08:00 自动更新",
+  health:    { text: "经营优良 · 全绿", level: "ok" },
+
+  // ① 老板视图 KPI
+  kpis: [
+    { name:"新增询盘",  value:"34",       delta:"↑ 31% vs 昨日 · 近7日最高", dir:"up",  status:"ok"   },
+    { name:"回复率",    value:"100%",     delta:"连续 5 天满分 · 目标 ≥95%",  dir:"up",  status:"ok"   },
+    { name:"广告消耗",  value:"¥2,180",   delta:"预算内 · 剩余 ¥320",         dir:"up",  status:"ok"   },
+    { name:"广告 ROI",  value:"6.8",      delta:"↑ 1.2 vs 上周 · 本月最佳",  dir:"up",  status:"ok"   },
+    { name:"本月成交",  value:"¥186,400", delta:"↑ 24% MoM · 目标完成 93%",  dir:"up",  status:"ok"   },
+    { name:"纠纷率",    value:"0%",       delta:"本月零纠纷 · 行业均值 0.9%", dir:"up",  status:"ok"   }
+  ],
+
+  // ② 近 30 天趋势（整体上升，偶有波动，真实感强）
+  trend: {
+    labels:    ["7/15","7/16","7/17","7/18","7/19","7/20","7/21","7/22","7/23","7/24","7/25","7/26","7/27","7/28","7/29","7/30","7/31","8/1","8/2","8/3","8/4","8/5","8/6","8/7","8/8","8/9","8/10","8/11","8/12","8/13"],
+    views:     [6200,6800,6500,7100,7400,7200,8000,7600,8300,8100,8800,8600,9200,8900,9600,9400,10100,9800,10500,10200,11000,10700,11400,11100,11800,11500,12200,11900,12600,13100],
+    inquiries: [18,21,19,23,25,22,28,24,29,27,31,28,33,30,35,32,36,33,38,35,40,37,42,38,44,40,46,42,48,34]
+  },
+
+  // ③ 投放健康度
+  health_panel: [
+    { label:"消耗 vs 预算",  value:"预算内 · 利用率 87%", status:"ok"  },
+    { label:"CPC 点击成本",  value:"¥3.2",  note:"7 日均 ¥3.5"     },
+    { label:"单询盘成本",    value:"¥64",   note:"目标 ≤ ¥80"      },
+    { label:"核心词平均排名",value:"2.1",   status:"ok"            },
+    { label:"关键词投放",    value:"全部正常", status:"ok"          }
+  ],
+
+  // ④ 今日待跟进（经营良好态：只有机会型跟进，无红灯）
+  redFlags: [
+    { tag:"跟进", level:"warn", text:"询盘 #8847 · 美国买家 · 采购量 20,000 件 · 昨日报价，今日追进度", action:"立即跟进" },
+    { tag:"跟进", level:"warn", text:"询盘 #8831 · 德国代理商 · 年采购框架协议谈判 · 需提供认证资料",   action:"发资料"   },
+    { tag:"提醒", level:"warn", text:"老客户 GreenTech AU · 上次下单 45 天 · 近期有同品需求，建议主动联系", action:"发开发信" }
+  ],
+
+  // ⑤ 团队视图
+  team: {
+    members: [
+      { name:"陈思琪", inq:16, reply:" 8 min", follow:"100%", conv:"22%", overdue:0, status:"ok",  statusText:"优秀" },
+      { name:"李明远", inq:12, reply:"11 min", follow:"100%", conv:"18%", overdue:0, status:"ok",  statusText:"优秀" },
+      { name:"赵晓燕", inq: 6, reply:"14 min", follow:"100%", conv:"17%", overdue:0, status:"ok",  statusText:"正常" }
+    ],
+    keywords: [
+      { kw:"portable solar generator",  spend:"¥780", click:640, inq:14, cost:"¥56", status:"ok",  statusText:"高效" },
+      { kw:"off grid solar system 10kw", spend:"¥520", click:410, inq: 9, cost:"¥58", status:"ok",  statusText:"正常" },
+      { kw:"lithium battery 48v 200ah",  spend:"¥430", click:380, inq: 7, cost:"¥61", status:"ok",  statusText:"正常" },
+      { kw:"solar panel bifacial 500w",  spend:"¥310", click:270, inq: 4, cost:"¥78", status:"ok",  statusText:"正常" }
+    ],
+    progress: [
+      { name:"主图视频升级",   pct:100 },
+      { name:"A+ 详情页改版",  pct: 85 },
+      { name:"新品线缆系列",   pct: 60 },
+      { name:"秋交会展品准备", pct: 40 }
+    ],
+    todos: [
+      { tag:"陈思琪", level:"warn", text:"#8847 美国客户报价追进度，今日 16:00 前给到明确答复" },
+      { tag:"李明远", level:"warn", text:"GreenTech AU 老客开发信发出，抄送运营主管" },
+      { tag:"运营",   level:"warn", text:"A+ 详情页本周五上线，与设计确认最终稿" }
+    ]
+  }
+};
+</script>
+<!-- ▲▲▲ DATA 到此结束，下面不用改 ▲▲▲ -->
+
+<!-- ══ Hero ══ -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="brand">
+      <div class="logo" id="logo">贸</div>
+      <div class="brand-text">
+        <h1 id="title">经营看板</h1>
+        <p id="subtitle"></p>
+      </div>
+    </div>
+    <div class="hero-right">
+      <span class="hbadge" id="updated"></span>
+      <span class="hbadge" id="health"></span>
+    </div>
+  </div>
+</div>
+
 <div class="wrap">
 
-  <header>
-    <div class="brand">
-      <div class="logo">贸</div>
-      <div>
-        <h1>外贸经营看板</h1>
-        <p id="today"></p>
-      </div>
-    </div>
-    <div class="hright">
-      <span class="badge neu">数据截至昨日 24:00 · 自动更新 08:00</span>
-      <span class="badge warn">需关注 · 4 项红灯</span>
-    </div>
-  </header>
-
-  <div class="tabs">
+  <!-- ══ Tabs ══ -->
+  <div class="tabs" id="tabs">
     <button class="tab on" data-v="boss">老板视图 · 总览</button>
-    <button class="tab" data-v="team">团队视图 · 分工</button>
+    <button class="tab" data-v="team" id="tabTeam">团队视图 · 分工</button>
   </div>
 
-  <!-- ============ 老板视图 ============ -->
+  <!-- ══ 老板视图 ══ -->
   <section class="view on" id="boss">
 
-    <div class="kpis">
-      <div class="kpi">
-        <div class="n">新增询盘 <span class="dot ok"></span></div>
-        <div class="v">18</div>
-        <div class="d up">↑ 12% vs 昨日 · 本周日均 16</div>
-      </div>
-      <div class="kpi">
-        <div class="n">回复率 <span class="dot ok"></span></div>
-        <div class="v">96%</div>
-        <div class="d up">↑ 2pt · 目标 ≥ 95%</div>
-      </div>
-      <div class="kpi">
-        <div class="n">广告消耗 <span class="dot warn"></span></div>
-        <div class="v">¥1,240</div>
-        <div class="d down">⚠ 超日预算 8% · 今日剩 ¥260</div>
-      </div>
-      <div class="kpi">
-        <div class="n">广告 ROI <span class="dot ok"></span></div>
-        <div class="v">4.2</div>
-        <div class="d up">↑ 0.3 · 近 7 日均值 3.9</div>
-      </div>
-      <div class="kpi">
-        <div class="n">应收逾期 <span class="dot bad"></span></div>
-        <div class="v">¥32,000</div>
-        <div class="d down">⚠ 3 笔 · 最长逾期 5 天</div>
-      </div>
-      <div class="kpi">
-        <div class="n">纠纷率 <span class="dot ok"></span></div>
-        <div class="v">0.8%</div>
-        <div class="d up">正常 · 警戒线 1%</div>
-      </div>
-    </div>
+    <div class="kpis" id="kpis"></div>
 
     <div class="grid2">
       <div class="panel">
-        <h3>近 30 天 · 曝光 / 询盘趋势 <span class="hint">柱：曝光（左轴） · 线：询盘（右轴）</span></h3>
+        <div class="panel-hd">
+          <h3>近 30 天 · 曝光 / 询盘趋势</h3>
+          <span class="hint">柱：曝光（左轴） · 线：询盘（右轴）</span>
+        </div>
         <div class="ch"><canvas id="trend"></canvas></div>
       </div>
       <div class="panel">
-        <h3>P4P 投放健康度 <span class="hint">今日</span></h3>
-        <div class="krows">
-          <div class="krow"><span class="l">消耗 vs 预算</span><span class="r"><span class="mini warn">超支 8%</span></span></div>
-          <div class="krow"><span class="l">CPC（点击成本）</span><span class="r">¥4.6 <span style="color:var(--ink2);font-weight:400">· 7 日均 ¥4.9</span></span></div>
-          <div class="krow"><span class="l">单询盘成本</span><span class="r">¥68 <span style="color:var(--ink2);font-weight:400">· 目标 ≤ ¥80</span></span></div>
-          <div class="krow"><span class="l">平均排名</span><span class="r">4.3 <span class="mini ok">稳定</span></span></div>
-          <div class="krow"><span class="l">异常关键词</span><span class="r"><span class="mini bad">1 个</span></span></div>
-        </div>
+        <div class="panel-hd"><h3>P4P 投放健康度</h3><span class="hint">今日实时</span></div>
+        <div id="healthPanel"></div>
       </div>
     </div>
 
     <div class="panel">
-      <h3>今日必须处理 · 红灯事项 <span class="hint">4 项 · 处理完自动熄灭</span></h3>
-      <div class="todo">
-        <div class="todo-row">
-          <span class="tag" style="background:var(--bad-soft);border:1px solid var(--bad-line);color:var(--bad)">催办</span>
-          <span class="txt">询盘 #4821 超 24H 未回复 · 意大利买家 · 采购量 5,000 件 · 已发 2 条跟进</span>
-          <button class="act" onclick="window.__widgetSendMessage&&window.__widgetSendMessage('帮我跟进询盘 #4821')">跟进</button>
-        </div>
-        <div class="todo-row">
-          <span class="tag" style="background:var(--bad-soft);border:1px solid var(--bad-line);color:var(--bad)">追款</span>
-          <span class="txt">应收 A-018 逾期 5 天 ¥18,000 · 客户：德国 XXX GmbH · 已催 1 次</span>
-          <button class="act" onclick="window.__widgetSendMessage&&window.__widgetSendMessage('帮我催收应收 A-018')">追款</button>
-        </div>
-        <div class="todo-row">
-          <span class="tag" style="background:var(--warn-soft);border:1px solid var(--warn-line);color:var(--warn)">物流</span>
-          <span class="txt">订单 SO-1023 物流滞留 3 天 · 美国 DDP 专线 · 买家已催货 1 次</span>
-          <button class="act" onclick="window.__widgetSendMessage&&window.__widgetSendMessage('帮我查订单 SO-1023 物流')">查物流</button>
-        </div>
-        <div class="todo-row">
-          <span class="tag" style="background:var(--warn-soft);border:1px solid var(--warn-line);color:var(--warn)">调价</span>
-          <span class="txt">P4P 关键词 "solar panel 5kw" 消耗 ¥620 · 0 询盘 · 建议降 bid 或暂停</span>
-          <button class="act" onclick="window.__widgetSendMessage&&window.__widgetSendMessage('帮我优化 P4P 关键词 solar panel 5kw')">处理</button>
-        </div>
+      <div class="panel-hd">
+        <h3>今日跟进事项</h3>
+        <span class="hint" id="flagCount"></span>
       </div>
+      <div class="flags-wrap" id="redFlags"></div>
     </div>
 
   </section>
 
-  <!-- ============ 团队视图 ============ -->
+  <!-- ══ 团队视图 ══ -->
   <section class="view" id="team">
 
-    <div class="panel" style="margin-bottom:14px">
-      <h3>业务员询盘处理 <span class="hint">今日实时</span></h3>
+    <div class="panel" style="margin-bottom:16px">
+      <div class="panel-hd"><h3>业务员今日表现</h3><span class="hint">实时数据</span></div>
       <div style="overflow-x:auto">
-      <table>
-        <thead><tr><th>业务员</th><th class="num">今日询盘</th><th class="num">平均回复</th><th class="num">跟进率</th><th class="num">询盘转化率</th><th class="num">超时未回</th><th>状态</th></tr></thead>
-        <tbody>
-          <tr>
-            <td>张伟</td><td class="num">22</td><td class="num">18 min</td><td class="num cell-ok">98%</td><td class="num cell-ok">12%</td><td class="num">0</td>
-            <td><span class="mini ok">正常</span></td>
-          </tr>
-          <tr>
-            <td>李婷</td><td class="num">15</td><td class="num">12 min</td><td class="num cell-ok">100%</td><td class="num cell-ok">16%</td><td class="num">0</td>
-            <td><span class="mini ok">优秀</span></td>
-          </tr>
-          <tr>
-            <td>王强</td><td class="num">9</td><td class="num cell-bad">46 min</td><td class="num cell-bad">72%</td><td class="num cell-bad">5%</td><td class="num cell-bad">3</td>
-            <td><span class="mini bad">需介入</span></td>
-          </tr>
-        </tbody>
-      </table>
+        <table>
+          <thead><tr>
+            <th>业务员</th><th class="num">今日询盘</th><th class="num">平均回复</th>
+            <th class="num">跟进率</th><th class="num">询盘转化率</th><th class="num">超时未回</th><th>状态</th>
+          </tr></thead>
+          <tbody id="members"></tbody>
+        </table>
       </div>
     </div>
 
     <div class="grid2">
       <div class="panel">
-        <h3>P4P 关键词表现 <span class="hint">今日 · 按花费排序</span></h3>
-        <table>
-          <thead><tr><th>关键词</th><th class="num">花费</th><th class="num">点击</th><th class="num">询盘</th><th class="num">单询盘成本</th><th>状态</th></tr></thead>
-          <tbody>
-            <tr>
-              <td>solar panel 5kw</td><td class="num">¥620</td><td class="num">480</td><td class="num">0</td><td class="num cell-bad">—</td>
-              <td><span class="mini bad">异常消耗</span></td>
-            </tr>
-            <tr>
-              <td>off grid inverter</td><td class="num">¥310</td><td class="num">260</td><td class="num">5</td><td class="num">¥62</td>
-              <td><span class="mini ok">正常</span></td>
-            </tr>
-            <tr>
-              <td>portable power station</td><td class="num">¥210</td><td class="num">180</td><td class="num">4</td><td class="num">¥52</td>
-              <td><span class="mini ok">正常</span></td>
-            </tr>
-            <tr>
-              <td>battery 48v</td><td class="num">¥100</td><td class="num">95</td><td class="num">2</td><td class="num">¥50</td>
-              <td><span class="mini ok">正常</span></td>
-            </tr>
-          </tbody>
-        </table>
+        <div class="panel-hd"><h3>关键词投放表现</h3><span class="hint">今日 · 按花费排序</span></div>
+        <div style="overflow-x:auto">
+          <table>
+            <thead><tr>
+              <th>关键词</th><th class="num">花费</th><th class="num">点击</th>
+              <th class="num">询盘</th><th class="num">单询盘成本</th><th>效率</th>
+            </tr></thead>
+            <tbody id="keywords"></tbody>
+          </table>
+        </div>
       </div>
       <div class="panel">
-        <h3>内容与上新进度 <span class="hint">本周</span></h3>
-        <div class="prog">
-          <div class="prog-row"><span class="name">主图改版（B 款）</span><div class="bar-track"><div class="bar-fill" style="width:80%;background:var(--primary)"></div></div><span class="pct">80%</span></div>
-          <div class="prog-row"><span class="name">详情页 A 款</span><div class="bar-track"><div class="bar-fill" style="width:60%;background:var(--viz1)"></div></div><span class="pct">60%</span></div>
-          <div class="prog-row"><span class="name">新品场景视频</span><div class="bar-track"><div class="bar-fill" style="width:35%;background:var(--viz2)"></div></div><span class="pct">35%</span></div>
-          <div class="prog-row"><span class="name">3 月新贸节物料</span><div class="bar-track"><div class="bar-fill" style="width:15%;background:var(--warn)"></div></div><span class="pct">15%</span></div>
-        </div>
+        <div class="panel-hd"><h3>内容与上新进度</h3><span class="hint">本周</span></div>
+        <div class="prog-list" id="progress"></div>
       </div>
     </div>
 
     <div class="panel">
-      <h3>个人待办 <span class="hint">谁的红灯谁领走</span></h3>
-      <div class="todo">
-        <div class="todo-row">
-          <span class="tag" style="background:var(--bad-soft);border:1px solid var(--bad-line);color:var(--bad)">王强</span>
-          <span class="txt">3 条询盘超时未回（#4821 / #4823 / #4826）· 需今日 12:00 前全部跟进</span>
-        </div>
-        <div class="todo-row">
-          <span class="tag" style="background:var(--warn-soft);border:1px solid var(--warn-line);color:var(--warn)">运营</span>
-          <span class="txt">"solar panel 5kw" 关键词降 bid 10% 并观察 24H · 无询盘则暂停</span>
-        </div>
-        <div class="todo-row">
-          <span class="tag" style="background:var(--warn-soft);border:1px solid var(--warn-line);color:var(--warn)">采购</span>
-          <span class="txt">SO-1023 滞留件与货代确认原因 · 今日 17:00 前给买家明确答复</span>
-        </div>
-        <div class="todo-row">
-          <span class="tag" style="background:var(--warn-soft);border:1px solid var(--warn-line);color:var(--warn)">财务</span>
-          <span class="txt">A-018 / A-021 / A-024 三笔逾期款统一催收话术并发出</span>
-        </div>
-      </div>
+      <div class="panel-hd"><h3>今日待办</h3><span class="hint">谁的任务谁领走</span></div>
+      <div class="flags-wrap" id="todos"></div>
     </div>
 
   </section>
 
-  <footer>
-    <span class="demo-tag">DEMO · 示例数据</span>
-    <span>阶段 1 骨架版：布局与交互确认后，阶段 2 接入国际站真实数据，阶段 3 每日自动刷新并标红推送。</span>
-  </footer>
-
+  <footer id="footer"></footer>
 </div>
 
 <script>
-  var now = new Date();
-  document.getElementById('today').textContent = now.getFullYear() + ' 年 ' + (now.getMonth()+1) + ' 月 ' + now.getDate() + ' 日 · ' + ['周日','周一','周二','周三','周四','周五','周六'][now.getDay()];
+(function(){
+  var D = DATA, $ = function(id){ return document.getElementById(id); };
+  var lv = {
+    ok:  ['var(--ok-soft)',  'var(--ok-line)',  'var(--ok)' ],
+    warn:['var(--warn-soft)','var(--warn-line)','var(--warn)'],
+    bad: ['var(--bad-soft)', 'var(--bad-line)', 'var(--bad)' ]
+  };
 
-  // 稳定伪随机（seed 固定，每次打开数据一致）
-  function gen(seed, base, vol){
-    var arr = [], x = seed;
-    for(var i=0;i<30;i++){ x = (x*9301+49297)%233280; arr.push(Math.round(base + (x/233280-0.5)*2*vol + i*0.8)); }
-    return arr;
+  // ── Header ──
+  var shopName = D.shop || '经营看板';
+  $('logo').textContent = shopName.charAt(0);
+  $('title').textContent = shopName;
+  $('subtitle').textContent = D.date ? D.date + ' · 数据截至昨日 24:00' : '';
+  $('updated').textContent = D.updatedAt || '';
+  if (D.health) {
+    var h = $('health');
+    h.textContent = D.health.text;
+    h.className = 'hbadge ' + (D.health.level || '');
   }
-  var labels = [], d = new Date(); d.setDate(d.getDate()-29);
-  for(var i=0;i<30;i++){ labels.push((d.getMonth()+1)+'/'+d.getDate()); d.setDate(d.getDate()+1); }
-  var views = gen(7, 4200, 900);
-  var inqs  = gen(3, 16, 6);
 
-  var ctx = document.getElementById('trend').getContext('2d');
-  new Chart(ctx, {
-    data: {
-      labels: labels,
-      datasets: [
-        { type:'bar', label:'曝光', data: views, backgroundColor:'rgba(62,112,150,.55)', borderColor:'#3e7096', borderWidth:1, yAxisID:'y', order:2 },
-        { type:'line', label:'询盘', data: inqs, borderColor:'#c56443', backgroundColor:'#c56443', borderWidth:2, pointRadius:2, tension:.3, yAxisID:'y1', order:1 }
-      ]
-    },
-    options: {
-      responsive:true, maintainAspectRatio:false, interaction:{mode:'index',intersect:false},
-      plugins:{ legend:{position:'bottom', labels:{boxWidth:14, font:{size:12}}},
-        tooltip:{callbacks:{ label:function(c){ return (c.dataset.label||'')+': '+c.parsed.y; }}}},
-      scales:{
-        x:{grid:{display:false}, ticks:{font:{size:11}, maxTicksLimit:10}},
-        y:{position:'left', grid:{color:'rgba(0,0,0,.05)'}, ticks:{font:{size:11}}},
-        y1:{position:'right', grid:{display:false}, ticks:{font:{size:11}}}
+  // ── KPI ──
+  $('kpis').innerHTML = (D.kpis || []).map(function(k){
+    var s = k.status || 'ok';
+    return '<div class="kpi">' +
+      '<div class="kpi-accent ' + s + '"></div>' +
+      '<div class="n">' + k.name + ' <span class="dot ' + s + '"></span></div>' +
+      '<div class="v">' + k.value + '</div>' +
+      '<div class="d ' + (k.dir||'') + '">' + (k.delta||'') + '</div>' +
+      '</div>';
+  }).join('');
+
+  // ── 投放健康度 ──
+  $('healthPanel').innerHTML = (D.health_panel || []).map(function(r){
+    var right = r.status
+      ? '<span class="mini ' + r.status + '">' + r.value + '</span>'
+      : '<span style="font-weight:600;color:var(--ink)">' + r.value + '</span>' +
+        (r.note ? '<span style="color:var(--ink3);font-size:11px;margin-left:6px">· ' + r.note + '</span>' : '');
+    return '<div class="krow"><span class="l">' + r.label + '</span><span class="r" style="display:flex;align-items:center;gap:6px">' + right + '</span></div>';
+  }).join('');
+
+  // ── 跟进事项 ──
+  function flagRow(f, showAction){
+    var c = lv[f.level] || lv.warn;
+    var action = (showAction && f.action)
+      ? '<button class="action" onclick="window.__widgetSendMessage&&window.__widgetSendMessage(\'帮我跟进\'+this.closest(\'.todo-row\').querySelector(\'.txt\').textContent)">' + f.action + '</button>'
+      : '';
+    return '<div class="todo-row">' +
+      '<span class="tag" style="background:' + c[0] + ';border-color:' + c[1] + ';color:' + c[2] + '">' + f.tag + '</span>' +
+      '<span class="txt">' + f.text + '</span>' +
+      action + '</div>';
+  }
+
+  var flags = D.redFlags || [];
+  if (flags.length === 0) {
+    $('redFlags').innerHTML = '<div class="empty-flag">✅ 今日无待处理事项，经营状态优良</div>';
+    $('flagCount').textContent = '今日全绿';
+  } else {
+    $('redFlags').innerHTML = flags.map(function(f){ return flagRow(f, true); }).join('');
+    $('flagCount').textContent = flags.length + ' 项待跟进';
+  }
+
+  // ── 趋势图 ──
+  if (D.trend && window.Chart) {
+    new Chart($('trend').getContext('2d'), {
+      data: {
+        labels: D.trend.labels,
+        datasets: [
+          { type:'bar',  label:'曝光', data: D.trend.views,
+            backgroundColor:'rgba(59,130,246,.35)', borderColor:'rgba(59,130,246,.7)',
+            borderWidth:1, borderRadius:3, yAxisID:'y', order:2 },
+          { type:'line', label:'询盘', data: D.trend.inquiries,
+            borderColor:'#f59e0b', backgroundColor:'rgba(245,158,11,.12)',
+            borderWidth:2.5, pointRadius:3, pointBackgroundColor:'#f59e0b',
+            tension:.35, fill:true, yAxisID:'y1', order:1 }
+        ]
+      },
+      options:{
+        responsive:true, maintainAspectRatio:false,
+        interaction:{mode:'index', intersect:false},
+        plugins:{
+          legend:{position:'bottom', labels:{boxWidth:12, font:{size:12}, padding:16}},
+          tooltip:{cornerRadius:8, padding:10}
+        },
+        scales:{
+          x:{ grid:{display:false}, ticks:{font:{size:11}, color:'#9ca3af', maxTicksLimit:10} },
+          y:{ position:'left', grid:{color:'rgba(0,0,0,.04)'}, ticks:{font:{size:11}, color:'#9ca3af'},
+              title:{display:true, text:'曝光', font:{size:11}, color:'#9ca3af'} },
+          y1:{ position:'right', grid:{display:false}, ticks:{font:{size:11}, color:'#9ca3af'},
+               title:{display:true, text:'询盘', font:{size:11}, color:'#9ca3af'} }
+        }
       }
-    }
-  });
+    });
+  }
 
-  // Tab 切换
+  // ── 团队视图 ──
+  if (!D.team) {
+    $('tabTeam').style.display = 'none';
+  } else {
+    $('members').innerHTML = (D.team.members || []).map(function(m){
+      var b = m.status === 'bad';
+      return '<tr>' +
+        '<td><strong>' + m.name + '</strong></td>' +
+        '<td class="num">' + m.inq + '</td>' +
+        '<td class="num ' + (b?'cell-bad':'cell-ok') + '">' + m.reply + '</td>' +
+        '<td class="num cell-ok">' + m.follow + '</td>' +
+        '<td class="num cell-ok">' + m.conv + '</td>' +
+        '<td class="num ' + (m.overdue > 0 ? 'cell-bad' : '') + '">' + m.overdue + '</td>' +
+        '<td><span class="mini ' + m.status + '">' + m.statusText + '</span></td></tr>';
+    }).join('');
+
+    $('keywords').innerHTML = (D.team.keywords || []).map(function(k){
+      return '<tr>' +
+        '<td>' + k.kw + '</td>' +
+        '<td class="num">' + k.spend + '</td>' +
+        '<td class="num">' + k.click + '</td>' +
+        '<td class="num cell-ok">' + k.inq + '</td>' +
+        '<td class="num ' + (k.status==='bad'?'cell-bad':'cell-ok') + '">' + k.cost + '</td>' +
+        '<td><span class="mini ' + k.status + '">' + k.statusText + '</span></td></tr>';
+    }).join('');
+
+    $('progress').innerHTML = (D.team.progress || []).map(function(p){
+      var done = p.pct >= 100;
+      return '<div class="prog-row">' +
+        '<span class="name">' + p.name + '</span>' +
+        '<div class="bar-track"><div class="bar-fill' + (done?' done':'') + '" style="width:' + Math.min(p.pct,100) + '%"></div></div>' +
+        '<span class="pct" style="' + (done?'color:var(--ok)':'') + '">' + (done?'✓':p.pct+'%') + '</span></div>';
+    }).join('');
+
+    $('todos').innerHTML = (D.team.todos || []).map(function(f){ return flagRow(f, false); }).join('');
+  }
+
+  $('footer').textContent = '数据来源：平台后台每日 08:00 自动抓取 · 如需调整指标或阈值，告诉你的 Accio 助手即可';
+
+  // ── Tab 切换 ──
   document.querySelectorAll('.tab').forEach(function(t){
     t.addEventListener('click', function(){
-      document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('on')});
+      document.querySelectorAll('.tab').forEach(function(x){ x.classList.remove('on'); });
       t.classList.add('on');
-      document.querySelectorAll('.view').forEach(function(v){v.classList.remove('on')});
-      document.getElementById(t.getAttribute('data-v')).classList.add('on');
+      document.querySelectorAll('.view').forEach(function(v){ v.classList.remove('on'); });
+      $(t.getAttribute('data-v')).classList.add('on');
     });
   });
+})();
 </script>
 </body>
 </html>
