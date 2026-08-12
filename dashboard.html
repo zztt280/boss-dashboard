@@ -11,7 +11,652 @@
     --pri:#1a56db;--pri-dark:#1341b0;--pri-soft:#eff3ff;
     --ok:#0a7c42;--ok-soft:#e6f5ee;--ok-line:#6bc99a;
     --warn:#b45309;--warn-soft:#fef3e2;--warn-line:#f0bc68;
+    --bad:#c81e1e;--bad-soft:#fde8e8;--bad-line:#f8b4b4;<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Velabio · 猫爬架经营看板</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root{
+    --bg:#f0f2f7;--card:#fff;--ink:#111827;--ink2:#6b7280;--ink3:#9ca3af;--line:#e8eaf0;
+    --pri:#1a56db;--pri-soft:#eff3ff;
+    --ok:#0a7c42;--ok-soft:#e6f5ee;--ok-line:#6bc99a;
+    --warn:#b45309;--warn-soft:#fef3e2;--warn-line:#f0bc68;
     --bad:#c81e1e;--bad-soft:#fde8e8;--bad-line:#f8b4b4;
+    --purple:#6d28d9;--purple-soft:#f5f3ff;--purple-line:#c4b5fd;
+    --teal:#0d7490;--teal-soft:#ecfeff;--teal-line:#67e8f9;
+    --shadow-sm:0 1px 3px rgba(0,0,0,.07),0 1px 2px rgba(0,0,0,.05);
+    --shadow-md:0 4px 16px rgba(0,0,0,.08),0 2px 6px rgba(0,0,0,.05);
+    --r:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"PingFang SC","Microsoft YaHei","Segoe UI",system-ui,sans-serif;
+       background:var(--bg);color:var(--ink);font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased}
+
+  /* ── Hero ── */
+  .hero{background:linear-gradient(135deg,#0c1f4a 0%,#1a56db 55%,#3b82f6 100%);padding:0 28px;margin-bottom:24px}
+  .hero-inner{max-width:1260px;margin:0 auto;padding:20px 0;
+    display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{width:40px;height:40px;border-radius:10px;background:rgba(255,255,255,.18);
+    backdrop-filter:blur(4px);color:#fff;display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:15px;border:1px solid rgba(255,255,255,.28);letter-spacing:.5px}
+  .brand-text h1{font-size:20px;font-weight:700;color:#fff;letter-spacing:.5px}
+  .brand-text p{font-size:12px;color:rgba(255,255,255,.6);margin-top:1px}
+  .hero-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .hbadge{font-size:12px;padding:5px 14px;border-radius:99px;font-weight:500;
+    border:1px solid rgba(255,255,255,.3);color:rgba(255,255,255,.9);
+    background:rgba(255,255,255,.12);backdrop-filter:blur(4px)}
+  .hbadge.ok{background:rgba(16,185,89,.25);border-color:rgba(52,211,153,.5);color:#a7f3d0}
+  .hbadge.warn{background:rgba(245,158,11,.2);border-color:rgba(251,191,36,.4);color:#fde68a}
+
+  /* ── Wrap ── */
+  .wrap{max-width:1260px;margin:0 auto;padding:0 24px 48px}
+
+  /* ── KPI 一行强制不换行 ── */
+  .kpis{display:flex;gap:12px;margin-bottom:16px;overflow-x:auto;padding-bottom:2px}
+  .kpis::-webkit-scrollbar{height:4px}
+  .kpis::-webkit-scrollbar-thumb{background:var(--line);border-radius:99px}
+  .kpi{flex:1 1 0;min-width:130px;background:var(--card);border:1px solid var(--line);
+    border-radius:var(--r);padding:16px 18px;box-shadow:var(--shadow-sm);
+    position:relative;overflow:hidden;transition:box-shadow .2s;flex-shrink:0}
+  .kpi:hover{box-shadow:var(--shadow-md)}
+  .kpi-accent{position:absolute;top:0;left:0;right:0;height:3px;border-radius:var(--r) var(--r) 0 0}
+  .kpi-accent.ok{background:linear-gradient(90deg,#34d399,#10b981)}
+  .kpi-accent.warn{background:linear-gradient(90deg,#fbbf24,#f59e0b)}
+  .kpi-accent.bad{background:linear-gradient(90deg,#f87171,#ef4444)}
+  .kpi-accent.purple{background:linear-gradient(90deg,#a78bfa,#7c3aed)}
+  .kpi-accent.teal{background:linear-gradient(90deg,#22d3ee,#0891b2)}
+  .kpi .n{font-size:11px;color:var(--ink2);display:flex;align-items:center;justify-content:space-between;margin-top:4px}
+  .kpi .v{font-size:22px;font-weight:700;margin-top:5px;letter-spacing:-.3px;white-space:nowrap}
+  .kpi .d{font-size:11px;margin-top:4px;color:var(--ink3);line-height:1.4}
+  .kpi .d.up{color:var(--ok)}.kpi .d.down{color:var(--bad)}
+  .dot{width:6px;height:6px;border-radius:50%;display:inline-block;flex-shrink:0}
+  .dot.ok{background:var(--ok)}.dot.warn{background:var(--warn)}.dot.bad{background:var(--bad)}
+  .dot.purple{background:#7c3aed}.dot.teal{background:#0891b2}
+
+  /* ── Panels ── */
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+    padding:20px 22px;box-shadow:var(--shadow-sm)}
+  .panel-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:8px}
+  .panel-hd h3{font-size:14px;font-weight:600;color:var(--ink)}
+  .panel-hd .hint{font-size:11px;color:var(--ink3);background:var(--bg);padding:3px 8px;border-radius:6px}
+  .ch{position:relative;height:240px}
+  .mb16{margin-bottom:16px}
+  .grid2{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:16px}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:16px}
+  .grid2e{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+
+  /* ── krow ── */
+  .krow{display:flex;align-items:center;justify-content:space-between;
+    gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:13px}
+  .krow:first-child{border-top:none}
+  .krow .l{color:var(--ink2);flex-shrink:0}.krow .r{font-weight:600;color:var(--ink);display:flex;align-items:center;gap:6px}
+  .mini{font-size:11px;padding:3px 9px;border-radius:6px;border:1px solid;font-weight:500;white-space:nowrap}
+  .mini.ok{background:var(--ok-soft);border-color:var(--ok-line);color:var(--ok)}
+  .mini.warn{background:var(--warn-soft);border-color:var(--warn-line);color:var(--warn)}
+  .mini.bad{background:var(--bad-soft);border-color:var(--bad-line);color:var(--bad)}
+  .mini.purple{background:var(--purple-soft);border-color:var(--purple-line);color:var(--purple)}
+  .mini.teal{background:var(--teal-soft);border-color:var(--teal-line);color:var(--teal)}
+
+  /* ── Todo rows ── */
+  .flags-wrap{display:flex;flex-direction:column}
+  .todo-row{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+  .todo-row:first-child{border-top:none}
+  .todo-row .tag{flex-shrink:0;font-size:11px;font-weight:600;padding:4px 10px;border-radius:7px;border:1px solid;margin-top:1px;white-space:nowrap}
+  .todo-row .txt{flex:1;font-size:13px;color:var(--ink);min-width:160px;line-height:1.5}
+  .todo-row .action{flex-shrink:0;font-size:12px;font-weight:500;color:var(--pri);
+    border:1px solid var(--pri);background:var(--pri-soft);border-radius:7px;padding:5px 13px;
+    cursor:pointer;font-family:inherit;white-space:nowrap}
+  .empty-ok{padding:14px 0;text-align:center;color:var(--ink3);font-size:13px}
+
+  /* ── 成交漏斗 ── */
+  .funnel{display:flex;flex-direction:column;gap:9px}
+  .funnel-row{display:flex;align-items:center;gap:10px}
+  .funnel-label{width:70px;flex-shrink:0;font-size:12px;color:var(--ink2);text-align:right}
+  .funnel-bar-wrap{flex:1;height:30px;background:var(--bg);border-radius:8px;overflow:hidden}
+  .funnel-bar{height:100%;border-radius:8px;display:flex;align-items:center;padding-left:10px;
+    font-size:12px;font-weight:600;color:#fff;white-space:nowrap}
+  .funnel-val{width:54px;flex-shrink:0;font-size:13px;font-weight:700;color:var(--ink);text-align:right}
+  .funnel-pct{width:36px;flex-shrink:0;font-size:11px;color:var(--ink3);text-align:right}
+
+  /* ── 订单跟进 ── */
+  .order-row{display:flex;align-items:flex-start;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+  .order-row:first-child{border-top:none}
+  .order-no{font-size:12px;font-weight:700;color:var(--pri);white-space:nowrap;width:88px;flex-shrink:0;padding-top:2px}
+  .order-body{flex:1}
+  .order-title{font-size:13px;font-weight:600;color:var(--ink)}
+  .order-meta{font-size:12px;color:var(--ink2);margin-top:2px}
+  .order-right{text-align:right;flex-shrink:0}
+  .order-amt{font-size:14px;font-weight:700;color:var(--ok)}
+  .order-day{font-size:11px;color:var(--ink3);margin-top:2px}
+
+  /* ── 客户跟进计划 ── */
+  .cx-row{display:flex;align-items:flex-start;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+  .cx-row:first-child{border-top:none}
+  .cx-avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-weight:700;font-size:13px;color:#fff;flex-shrink:0}
+  .cx-body{flex:1}
+  .cx-name{font-size:13px;font-weight:600;color:var(--ink)}
+  .cx-meta{font-size:12px;color:var(--ink2);margin-top:2px}
+  .cx-plan{font-size:12px;color:var(--pri);margin-top:3px;font-weight:500}
+  .cx-right{flex-shrink:0;text-align:right}
+  .cx-due{font-size:12px;font-weight:600}
+  .cx-due.hot{color:var(--bad)}.cx-due.warm{color:var(--warn)}.cx-due.ok{color:var(--ok)}
+  .cx-lbl{font-size:10px;color:var(--ink3)}
+
+  /* ── 商品运营 ── */
+  .sku-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+  .sku-row:first-child{border-top:none}
+  .sku-img{width:42px;height:42px;border-radius:8px;background:var(--bg);
+    display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;border:1px solid var(--line)}
+  .sku-body{flex:1}
+  .sku-name{font-size:13px;font-weight:600;color:var(--ink)}
+  .sku-meta{font-size:12px;color:var(--ink2);margin-top:2px}
+  .sku-bars{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
+  .sku-stat{font-size:11px;color:var(--ink2);background:var(--bg);padding:2px 8px;border-radius:5px;border:1px solid var(--line)}
+  .sku-status{flex-shrink:0;text-align:right}
+
+  /* ── OPC 效能 ── */
+  .opc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .opc-item{background:var(--bg);border-radius:10px;padding:12px 14px;border:1px solid var(--line)}
+  .opc-item .label{font-size:11px;color:var(--ink2);margin-bottom:4px}
+  .opc-item .val{font-size:20px;font-weight:700;color:var(--ink)}
+  .opc-item .sub{font-size:11px;color:var(--ink3);margin-top:3px}
+
+  /* ── 周目标 ── */
+  .goal-wrap{display:flex;align-items:center;gap:20px}
+  .goal-stats{display:flex;flex-direction:column;gap:8px}
+  .goal-stat{font-size:13px;color:var(--ink2)}
+  .goal-stat strong{color:var(--ink);font-weight:700}
+
+  /* ── 外贸日历 ── */
+  .cal-row{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+  .cal-row:first-child{border-top:none}
+  .cal-date{flex-shrink:0;width:50px;text-align:center;background:var(--bg);border-radius:8px;padding:4px 0;border:1px solid var(--line)}
+  .cal-date .m{font-size:10px;color:var(--ink3);font-weight:500}
+  .cal-date .d{font-size:18px;font-weight:700;color:var(--ink);line-height:1}
+  .cal-body{flex:1}
+  .cal-title{font-weight:600;color:var(--ink);font-size:13px}
+  .cal-sub{font-size:12px;color:var(--ink2);margin-top:2px}
+  .ctag{display:inline-block;font-size:10px;font-weight:600;padding:2px 7px;border-radius:5px;margin-right:4px}
+  .ctag.hot{background:#fde8e8;color:#c81e1e}
+  .ctag.op{background:#eff3ff;color:#1a56db}
+  .ctag.info{background:#f0fdf4;color:#0a7c42}
+
+  /* ── Tables ── */
+  table{width:100%;border-collapse:collapse}
+  th{font-size:12px;color:var(--ink2);font-weight:600;text-align:left;padding:9px 10px;border-bottom:2px solid var(--line);background:var(--bg)}
+  td{font-size:13px;padding:10px;border-bottom:1px solid var(--line)}
+  tr:last-child td{border-bottom:none}
+  tr:hover td{background:#fafbff}
+  td.num,th.num{text-align:right}
+  .cell-ok{color:var(--ok);font-weight:500}.cell-bad{color:var(--bad);font-weight:600}
+
+  /* ── Progress ── */
+  .prog-list{display:flex;flex-direction:column;gap:13px}
+  .prog-row{display:flex;align-items:center;gap:11px;font-size:13px}
+  .prog-row .name{width:120px;flex-shrink:0;color:var(--ink2)}
+  .bar-track{flex:1;height:8px;background:var(--bg);border-radius:99px;overflow:hidden}
+  .bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--pri),#60a5fa);transition:width .8s}
+  .bar-fill.done{background:linear-gradient(90deg,var(--ok),#34d399)}
+  .pct{font-size:12px;font-weight:600;color:var(--pri);width:34px;text-align:right}
+
+  footer{margin-top:20px;font-size:12px;color:var(--ink3);display:flex;align-items:center;gap:8px}
+  footer::before{content:"";width:6px;height:6px;border-radius:50%;background:#34d399;flex-shrink:0}
+
+  @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+  .kpi{animation:fadeUp .35s ease both}
+  .kpi:nth-child(1){animation-delay:.04s}.kpi:nth-child(2){animation-delay:.08s}
+  .kpi:nth-child(3){animation-delay:.12s}.kpi:nth-child(4){animation-delay:.16s}
+  .kpi:nth-child(5){animation-delay:.20s}.kpi:nth-child(6){animation-delay:.24s}
+  .kpi:nth-child(7){animation-delay:.28s}
+
+  @media(max-width:900px){.grid2,.grid3,.grid2e{grid-template-columns:1fr}.ch{height:200px}}
+</style>
+</head>
+<body>
+
+<script>
+/* ════════════════════════════════════════════
+   ▼ 每天改这一个 DATA，页面全部自动更新 ▼
+   ════════════════════════════════════════════ */
+var DATA = {
+  shop:     "Velabio",
+  subtitle: "宠物用品 · 猫爬架 · 阿里国际站 OPC",
+  date:     "2026-08-13",
+  updatedAt:"08:00 自动更新",
+  health:   { text:"经营优良 · 全绿", level:"ok" },
+
+  /* ① 首屏 KPI（7 个，强制一行） */
+  kpis:[
+    { name:"今日新增询盘", value:"34",       delta:"↑31% · 近7日最高",    dir:"up",  status:"ok"     },
+    { name:"询盘回复率",   value:"100%",     delta:"连续5天满分",           dir:"up",  status:"ok"     },
+    { name:"单询盘成本",   value:"¥19",      delta:"目标≤¥20 ✓",           dir:"up",  status:"ok"     },
+    { name:"广告 ROI",     value:"6.8",      delta:"↑1.2 · 本月最佳",      dir:"up",  status:"ok"     },
+    { name:"本月成交额",   value:"¥186,400", delta:"月目标完成 93%",        dir:"up",  status:"ok"     },
+    { name:"在手商机",     value:"¥420,000", delta:"3个机会·预期成单¥168K", dir:"up",  status:"purple" },
+    { name:"纠纷率",       value:"0%",       delta:"本月零纠纷",            dir:"up",  status:"ok"     }
+  ],
+
+  /* ② 30天曝光/询盘趋势 */
+  trend:{
+    labels:   ["7/15","7/16","7/17","7/18","7/19","7/20","7/21","7/22","7/23","7/24","7/25","7/26","7/27","7/28","7/29","7/30","7/31","8/1","8/2","8/3","8/4","8/5","8/6","8/7","8/8","8/9","8/10","8/11","8/12","8/13"],
+    views:    [5800,6200,5900,6600,6900,6700,7400,7100,7700,7500,8100,7900,8600,8300,9000,8700,9400,9100,9800,9500,10200,9900,10600,10300,11000,10700,11400,11100,11800,12300],
+    inquiries:[16,19,17,21,23,20,26,22,27,25,29,26,31,28,33,30,34,31,36,33,38,35,40,36,42,38,44,40,46,34]
+  },
+
+  /* ③ P4P 健康度（单询盘成本目标 ≤¥20） */
+  health_panel:[
+    { label:"消耗 vs 预算",   value:"预算内 · 利用率87%", status:"ok"   },
+    { label:"CPC",            value:"¥0.56",  note:"7日均¥0.61"          },
+    { label:"单询盘成本",     value:"¥19",    note:"目标≤¥20 ✓"         },
+    { label:"核心词平均排名", value:"2.3位",   status:"ok"               },
+    { label:"今日关键词状态", value:"全部正常", status:"ok"              }
+  ],
+
+  /* ④ 成交漏斗（本月） */
+  funnel:[
+    { label:"店铺曝光", val:172000, pct:100, show:"172K",  color:"#3b82f6" },
+    { label:"产品点击", val:12800,  pct:7,   show:"12,800",color:"#60a5fa" },
+    { label:"询盘发起", val:820,    pct:6,   show:"820",   color:"#a78bfa" },
+    { label:"深度沟通", val:196,    pct:24,  show:"196",   color:"#f59e0b" },
+    { label:"成单",     val:34,     pct:17,  show:"34",    color:"#10b981" }
+  ],
+
+  /* ⑤ 订单跟进（生产中 / 已发货 / 待付款） */
+  orders:[
+    { no:"PO-2026-0841", buyer:"PawsLand US",      country:"🇺🇸",
+      sku:"豪华多层猫爬架 L × 80套", amount:"¥68,400",
+      status:"ok",   statusText:"已发货",  daysLeft:12,
+      note:"FedEx 国际快递 · 预计8/25到港" },
+    { no:"PO-2026-0836", buyer:"Feline Dream AU",   country:"🇦🇺",
+      sku:"实木猫爬架套装 × 50套",   amount:"¥42,600",
+      status:"warn", statusText:"生产中",  daysLeft:6,
+      note:"预计8/19完工发货 · 交期8/30" },
+    { no:"PO-2026-0829", buyer:"KittyWorld DE",     country:"🇩🇪",
+      sku:"猫抓板组合 × 200件",      amount:"¥28,800",
+      status:"warn", statusText:"待付尾款", daysLeft:3,
+      note:"30%尾款待收 · 已提醒1次" },
+    { no:"PO-2026-0818", buyer:"Nordic Pet SE",     country:"🇸🇪",
+      sku:"壁挂猫爬架系列 × 120件",  amount:"¥35,200",
+      status:"ok",   statusText:"已完结",  daysLeft:0,
+      note:"货款已到账 · 买家5星好评" }
+  ],
+
+  /* ⑥ 客户跟进计划（今日 / 本周） */
+  followups:[
+    { name:"Sarah · PawsLand",   country:"美国",  avatar:"#3b82f6",
+      stage:"二次报价跟进",  detail:"昨日发PI，今日追确认 · 目标本周签单",
+      action:"今日必做", dueClass:"hot" },
+    { name:"Klaus · KittyWorld",  country:"德国",  avatar:"#8b5cf6",
+      stage:"尾款催收",     detail:"30%尾款已逾期2天 · 再发1封催款函",
+      action:"今日必做", dueClass:"hot" },
+    { name:"Emma · Feline Dream", country:"澳大利亚", avatar:"#f59e0b",
+      stage:"生产进度同步",  detail:"主动同步生产情况，维持买家信心",
+      action:"本周内", dueClass:"warm" },
+    { name:"Lena · Nordic Pet",   country:"瑞典",  avatar:"#10b981",
+      stage:"复购开发",     detail:"上单结束45天 · 发Q4新品方案",
+      action:"本周内", dueClass:"warm" }
+  ],
+
+  /* ⑦ 商品运营（核心 SKU 健康度） */
+  skus:[
+    { icon:"🏔️", name:"豪华多层猫爬架 L（主推）",
+      meta:"国际站排名 #2 · 本月询盘 186 条",
+      stats:["曝光48K","CTR 4.2%","询盘转化 1.8%","复购率 38%"],
+      status:"ok",  statusText:"主力款",  todo:"" },
+    { icon:"🌲", name:"实木猫爬架套装（增长款）",
+      meta:"国际站排名 #8 · 本月询盘 94 条",
+      stats:["曝光22K","CTR 3.8%","询盘转化 1.4%","复购率 28%"],
+      status:"ok",  statusText:"成长中",  todo:"" },
+    { icon:"🧱", name:"壁挂猫爬架系列（新品）",
+      meta:"国际站排名 #19 · 本月询盘 43 条",
+      stats:["曝光9K","CTR 2.6%","询盘转化 0.9%","复购率—"],
+      status:"warn", statusText:"需优化",  todo:"主图 CTR 偏低，本周完成主图改版" },
+    { icon:"📦", name:"猫抓板组合（走量款）",
+      meta:"国际站排名 #6 · 本月询盘 128 条",
+      stats:["曝光31K","CTR 3.4%","询盘转化 1.5%","复购率 42%"],
+      status:"ok",  statusText:"稳定",    todo:"" }
+  ],
+
+  /* ⑧ 今日跟进事项 */
+  redFlags:[
+    { tag:"紧急", level:"bad",  text:"Klaus 尾款逾期2天 · 今日17:00前发催款函+付款说明",       action:"立即发" },
+    { tag:"跟进", level:"warn", text:"Sarah PawsLand PI确认 · 追报价反馈，推进签单",           action:"发追进" },
+    { tag:"运营", level:"warn", text:"壁挂猫爬架主图CTR低至2.6% · 本周完成主图A/B改版",       action:"安排设计" }
+  ],
+
+  /* ⑨ OPC 个人效能 */
+  opc:{
+    todayInq:34, replied:34, avgReplyMin:9,
+    newQuotes:6, followups:4, weekStreak:14
+  },
+
+  /* ⑩ 周收入目标 */
+  weekGoal:{ target:52000, current:44800, pending:14400, days:2 },
+
+  /* ⑪ 关键词明细 */
+  keywords:[
+    { kw:"cat tree for large cats",    spend:"¥560",click:510,inq:11,cost:"¥51",status:"ok",  statusText:"高效" },
+    { kw:"modern cat tree furniture",  spend:"¥430",click:380,inq: 9,cost:"¥48",status:"ok",  statusText:"高效" },
+    { kw:"wall mounted cat shelves",   spend:"¥360",click:290,inq: 6,cost:"¥60",status:"ok",  statusText:"正常" },
+    { kw:"sisal cat scratching board", spend:"¥290",click:240,inq: 5,cost:"¥58",status:"ok",  statusText:"正常" }
+  ],
+
+  /* ⑫ 上新/内容进度 */
+  progress:[
+    { name:"主图视频（主推款）",   pct:100 },
+    { name:"壁挂款主图改版",       pct: 55 },
+    { name:"Q4 新品猫窝系列",      pct: 30 },
+    { name:"宠物展展品清单",       pct: 40 }
+  ],
+
+  /* ⑬ 外贸节点日历 */
+  calendar:[
+    { month:"8月", day:"25", title:"美国秋季宠物展 SuperZoo",  sub:"关注买家动态，提前发邀约邮件",  tags:["op"] },
+    { month:"9月", day:"10", title:"买家劳工节假期结束",        sub:"9/2起恢复跟进节奏",            tags:["info"] },
+    { month:"10月",day:"20", title:"广交会第二期",              sub:"宠物用品馆 · 重点推猫爬架新系列", tags:["hot","op"] },
+    { month:"11月",day:"29", title:"Black Friday · 独立站备战", sub:"10月底完成主图+视频+库存准备",  tags:["hot"] }
+  ]
+};
+</script>
+
+<!-- ══ Hero ══ -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="brand">
+      <div class="logo">VB</div>
+      <div class="brand-text">
+        <h1 id="title"></h1>
+        <p id="subtitle"></p>
+      </div>
+    </div>
+    <div class="hero-right">
+      <span class="hbadge" id="updated"></span>
+      <span class="hbadge" id="health"></span>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- KPI 一行 -->
+  <div class="kpis" id="kpis"></div>
+
+  <!-- 趋势 + 投放健康度 -->
+  <div class="grid2 mb16">
+    <div class="panel">
+      <div class="panel-hd"><h3>近 30 天 · 曝光 / 询盘趋势</h3><span class="hint">柱：曝光 · 线：询盘</span></div>
+      <div class="ch"><canvas id="trend"></canvas></div>
+    </div>
+    <div class="panel">
+      <div class="panel-hd"><h3>P4P 投放健康度</h3><span class="hint">单询盘成本目标 ≤¥20</span></div>
+      <div id="healthPanel"></div>
+    </div>
+  </div>
+
+  <!-- 成交漏斗 + 今日跟进 -->
+  <div class="grid2 mb16">
+    <div class="panel">
+      <div class="panel-hd"><h3>本月成交漏斗</h3><span class="hint">曝光→点击→询盘→沟通→成单</span></div>
+      <div class="funnel" id="funnel"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-hd"><h3>今日必做</h3><span class="hint" id="flagCount"></span></div>
+      <div class="flags-wrap" id="redFlags"></div>
+    </div>
+  </div>
+
+  <!-- 订单跟进（全宽） -->
+  <div class="panel mb16">
+    <div class="panel-hd"><h3>📦 订单跟进</h3><span class="hint">生产中 · 在途 · 待收款</span></div>
+    <div id="orders"></div>
+  </div>
+
+  <!-- 客户跟进计划 + OPC效能 -->
+  <div class="grid2 mb16">
+    <div class="panel">
+      <div class="panel-hd"><h3>🎯 客户跟进计划</h3><span class="hint">今日 + 本周</span></div>
+      <div id="followups"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-hd"><h3>OPC 今日效能</h3><span class="hint">单人全链路</span></div>
+      <div class="opc-grid" id="opcPanel"></div>
+    </div>
+  </div>
+
+  <!-- 商品运营（全宽） -->
+  <div class="panel mb16">
+    <div class="panel-hd"><h3>🛍️ 商品运营</h3><span class="hint">核心 SKU 健康度 · 曝光 / 转化 / 待办</span></div>
+    <div id="skus"></div>
+  </div>
+
+  <!-- 关键词 + 进度 -->
+  <div class="grid2 mb16">
+    <div class="panel">
+      <div class="panel-hd"><h3>关键词投放明细</h3><span class="hint">今日 · 单询盘成本参考</span></div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>关键词</th><th class="num">花费</th><th class="num">点击</th><th class="num">询盘</th><th class="num">单询盘成本</th><th>效率</th></tr></thead>
+          <tbody id="keywords"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-hd"><h3>内容与上新进度</h3><span class="hint">本周</span></div>
+      <div class="prog-list" id="progress"></div>
+    </div>
+  </div>
+
+  <!-- 周目标 + 日历 -->
+  <div class="grid2 mb16">
+    <div class="panel">
+      <div class="panel-hd"><h3>本周收入目标</h3><span class="hint" id="weekLeft"></span></div>
+      <div class="goal-wrap" id="weekGoal"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-hd"><h3>外贸节点日历</h3><span class="hint">Q3-Q4 重要节点</span></div>
+      <div id="calendar"></div>
+    </div>
+  </div>
+
+  <footer>Velabio · 宠物猫爬架 · OPC 独立运营 · 国际站数据每日 08:00 自动抓取 · Accio 助手驱动</footer>
+</div>
+
+<script>
+(function(){
+  var D=DATA, $=function(id){return document.getElementById(id);};
+  var lv={
+    ok:   ['var(--ok-soft)',    'var(--ok-line)',    'var(--ok)'   ],
+    warn: ['var(--warn-soft)',  'var(--warn-line)',  'var(--warn)' ],
+    bad:  ['var(--bad-soft)',   'var(--bad-line)',   'var(--bad)'  ],
+    purple:['var(--purple-soft)','var(--purple-line)','var(--purple)'],
+    teal: ['var(--teal-soft)',  'var(--teal-line)',  'var(--teal)' ]
+  };
+
+  /* Header */
+  $('title').textContent = D.shop||'Velabio';
+  $('subtitle').textContent = (D.subtitle||'') + (D.date ? '  ·  ' + D.date : '');
+  $('updated').textContent = D.updatedAt||'';
+  if(D.health){var h=$('health');h.textContent=D.health.text;h.className='hbadge '+(D.health.level||'');}
+
+  /* KPI */
+  $('kpis').innerHTML=(D.kpis||[]).map(function(k){
+    var s=k.status||'ok';
+    return '<div class="kpi"><div class="kpi-accent '+s+'"></div>'+
+      '<div class="n">'+k.name+' <span class="dot '+s+'"></span></div>'+
+      '<div class="v">'+k.value+'</div>'+
+      '<div class="d '+(k.dir||'')+'">'+( k.delta||'')+'</div></div>';
+  }).join('');
+
+  /* P4P */
+  $('healthPanel').innerHTML=(D.health_panel||[]).map(function(r){
+    var right=r.status?'<span class="mini '+r.status+'">'+r.value+'</span>':
+      '<span style="font-weight:600">'+r.value+'</span>'+(r.note?'<span style="color:var(--ink3);font-size:11px;margin-left:5px">'+r.note+'</span>':'');
+    return '<div class="krow"><span class="l">'+r.label+'</span><span class="r">'+right+'</span></div>';
+  }).join('');
+
+  /* 漏斗 */
+  var fMax=(D.funnel&&D.funnel[0])?D.funnel[0].val:1;
+  $('funnel').innerHTML=(D.funnel||[]).map(function(f,i){
+    var w=Math.max(Math.round(f.val/fMax*100),8);
+    return '<div class="funnel-row">'+
+      '<div class="funnel-label">'+f.label+'</div>'+
+      '<div class="funnel-bar-wrap"><div class="funnel-bar" style="width:'+w+'%;background:'+f.color+'">'+f.show+'</div></div>'+
+      '<div class="funnel-val">'+f.show+'</div>'+
+      (i>0?'<div class="funnel-pct">'+f.pct+'%</div>':'<div class="funnel-pct"></div>')+
+    '</div>';
+  }).join('');
+
+  /* 今日跟进 */
+  function flagRow(f){
+    var c=lv[f.level]||lv.warn;
+    var act=f.action?'<button class="action">'+f.action+'</button>':'';
+    return '<div class="todo-row">'+
+      '<span class="tag" style="background:'+c[0]+';border-color:'+c[1]+';color:'+c[2]+'">'+f.tag+'</span>'+
+      '<span class="txt">'+f.text+'</span>'+act+'</div>';
+  }
+  var fl=D.redFlags||[];
+  $('redFlags').innerHTML=fl.length?fl.map(flagRow).join(''):'<div class="empty-ok">✅ 今日全绿</div>';
+  $('flagCount').textContent=fl.length?fl.length+'项待处理':'今日全绿';
+
+  /* 趋势图 */
+  if(D.trend&&window.Chart){
+    new Chart($('trend').getContext('2d'),{
+      data:{labels:D.trend.labels,datasets:[
+        {type:'bar',label:'曝光',data:D.trend.views,
+          backgroundColor:'rgba(59,130,246,.32)',borderColor:'rgba(59,130,246,.65)',
+          borderWidth:1,borderRadius:3,yAxisID:'y',order:2},
+        {type:'line',label:'询盘',data:D.trend.inquiries,
+          borderColor:'#f59e0b',backgroundColor:'rgba(245,158,11,.1)',
+          borderWidth:2.5,pointRadius:3,pointBackgroundColor:'#f59e0b',
+          tension:.35,fill:true,yAxisID:'y1',order:1}
+      ]},
+      options:{responsive:true,maintainAspectRatio:false,
+        interaction:{mode:'index',intersect:false},
+        plugins:{legend:{position:'bottom',labels:{boxWidth:12,font:{size:12},padding:14}},
+          tooltip:{cornerRadius:8,padding:10}},
+        scales:{
+          x:{grid:{display:false},ticks:{font:{size:11},color:'#9ca3af',maxTicksLimit:10}},
+          y:{position:'left',grid:{color:'rgba(0,0,0,.04)'},ticks:{font:{size:11},color:'#9ca3af'},
+             title:{display:true,text:'曝光',font:{size:11},color:'#9ca3af'}},
+          y1:{position:'right',grid:{display:false},ticks:{font:{size:11},color:'#9ca3af'},
+              title:{display:true,text:'询盘',font:{size:11},color:'#9ca3af'}}
+        }
+      }
+    });
+  }
+
+  /* 订单跟进 */
+  $('orders').innerHTML=(D.orders||[]).map(function(o){
+    var c=lv[o.status]||lv.ok;
+    return '<div class="order-row">'+
+      '<div class="order-no">'+o.no+'</div>'+
+      '<div class="order-body">'+
+        '<div class="order-title">'+o.buyer+' '+o.country+'</div>'+
+        '<div class="order-meta">'+o.sku+' · '+o.note+'</div>'+
+      '</div>'+
+      '<div class="order-right">'+
+        '<div class="order-amt">'+o.amount+'</div>'+
+        '<div class="order-day" style="margin-top:4px"><span class="mini '+o.status+'">'+o.statusText+'</span>'+(o.daysLeft>0?' · 交期剩'+o.daysLeft+'天':'')+'</div>'+
+      '</div></div>';
+  }).join('');
+
+  /* 客户跟进计划 */
+  $('followups').innerHTML=(D.followups||[]).map(function(f){
+    return '<div class="cx-row">'+
+      '<div class="cx-avatar" style="background:'+f.avatar+'">'+f.name.charAt(0)+'</div>'+
+      '<div class="cx-body">'+
+        '<div class="cx-name">'+f.name+' <span style="font-size:12px;color:var(--ink2);font-weight:400">'+f.country+'</span></div>'+
+        '<div class="cx-meta">'+f.stage+'</div>'+
+        '<div class="cx-plan">→ '+f.detail+'</div>'+
+      '</div>'+
+      '<div class="cx-right"><div class="cx-due '+f.dueClass+'">'+f.action+'</div></div>'+
+    '</div>';
+  }).join('');
+
+  /* 商品运营 */
+  $('skus').innerHTML=(D.skus||[]).map(function(s){
+    var statsHtml=s.stats.map(function(st){return '<span class="sku-stat">'+st+'</span>';}).join('');
+    var todoHtml=s.todo?'<div style="margin-top:6px;font-size:12px;color:var(--warn);font-weight:500">⚠ '+s.todo+'</div>':'';
+    return '<div class="sku-row">'+
+      '<div class="sku-img">'+s.icon+'</div>'+
+      '<div class="sku-body">'+
+        '<div class="sku-name">'+s.name+'</div>'+
+        '<div class="sku-meta">'+s.meta+'</div>'+
+        '<div class="sku-bars">'+statsHtml+'</div>'+
+        todoHtml+
+      '</div>'+
+      '<div class="sku-status"><span class="mini '+s.status+'">'+s.statusText+'</span></div>'+
+    '</div>';
+  }).join('');
+
+  /* OPC 效能 */
+  var op=D.opc||{};
+  [{label:'今日询盘',val:op.todayInq||0,sub:'已全部回复'},{label:'平均回复时效',val:(op.avgReplyMin||0)+' min',sub:'目标≤15 min'},
+   {label:'今日发出报价',val:op.newQuotes||0,sub:'新商机'},{label:'本周跟进天数',val:(op.weekStreak||0)+'天',sub:'连续不断'}
+  ].forEach(function(o){
+    var d=document.createElement('div');d.className='opc-item';
+    d.innerHTML='<div class="label">'+o.label+'</div><div class="val">'+o.val+'</div><div class="sub">'+o.sub+'</div>';
+    $('opcPanel').appendChild(d);
+  });
+
+  /* 周目标 */
+  var wg=D.weekGoal||{};
+  var tgt=wg.target||1,cur=wg.current||0,pct=Math.min(Math.round(cur/tgt*100),100);
+  var r=44,circ=2*Math.PI*r;
+  $('weekLeft').textContent='剩余'+(wg.days||0)+'个工作日';
+  $('weekGoal').innerHTML=
+    '<svg width="110" height="110" viewBox="0 0 110 110" style="flex-shrink:0">'+
+      '<circle cx="55" cy="55" r="'+r+'" fill="none" stroke="var(--line)" stroke-width="9"/>'+
+      '<circle cx="55" cy="55" r="'+r+'" fill="none" stroke="url(#rg1)" stroke-width="9" stroke-linecap="round"'+
+        ' stroke-dasharray="'+circ+'" stroke-dashoffset="'+(circ*(1-pct/100))+'" transform="rotate(-90 55 55)"/>'+
+      '<text x="55" y="50" text-anchor="middle" font-size="18" font-weight="700" fill="var(--ink)">'+pct+'%</text>'+
+      '<text x="55" y="66" text-anchor="middle" font-size="10" fill="var(--ink2)">完成</text>'+
+      '<defs><linearGradient id="rg1" x1="0" y1="0" x2="1" y2="0">'+
+        '<stop offset="0%" stop-color="#34d399"/><stop offset="100%" stop-color="#10b981"/></linearGradient></defs>'+
+    '</svg>'+
+    '<div class="goal-stats">'+
+      '<div class="goal-stat">本周目标 <strong>¥'+tgt.toLocaleString()+'</strong></div>'+
+      '<div class="goal-stat">已成交&nbsp;&nbsp; <strong style="color:var(--ok)">¥'+cur.toLocaleString()+'</strong></div>'+
+      '<div class="goal-stat">待成单&nbsp;&nbsp; <strong style="color:var(--warn)">¥'+(wg.pending||0).toLocaleString()+'</strong></div>'+
+      '<div class="goal-stat">缺口&nbsp;&nbsp;&nbsp;&nbsp; <strong style="color:var(--bad)">¥'+Math.max(tgt-cur,0).toLocaleString()+'</strong></div>'+
+    '</div>';
+
+  /* 关键词 */
+  $('keywords').innerHTML=(D.keywords||[]).map(function(k){
+    return '<tr><td>'+k.kw+'</td><td class="num">'+k.spend+'</td><td class="num">'+k.click+'</td>'+
+      '<td class="num cell-ok">'+k.inq+'</td>'+
+      '<td class="num '+(k.status==='bad'?'cell-bad':'cell-ok')+'">'+k.cost+'</td>'+
+      '<td><span class="mini '+k.status+'">'+k.statusText+'</span></td></tr>';
+  }).join('');
+
+  /* 进度条 */
+  $('progress').innerHTML=(D.progress||[]).map(function(p){
+    var done=p.pct>=100;
+    return '<div class="prog-row"><span class="name">'+p.name+'</span>'+
+      '<div class="bar-track"><div class="bar-fill'+(done?' done':'')+'" style="width:'+Math.min(p.pct,100)+'%"></div></div>'+
+      '<span class="pct" style="'+(done?'color:var(--ok)':'')+'">'+( done?'✓':p.pct+'%')+'</span></div>';
+  }).join('');
+
+  /* 日历 */
+  var tagMap={hot:'hot',op:'op',info:'info'};
+  var tagLabel={hot:'🔥 重要',op:'💼 商机',info:'ℹ 提醒'};
+  $('calendar').innerHTML=(D.calendar||[]).map(function(ev){
+    var tags=(ev.tags||[]).map(function(t){return '<span class="ctag '+(tagMap[t]||'info')+'">'+tagLabel[t]+'</span>';}).join('');
+    return '<div class="cal-row">'+
+      '<div class="cal-date"><div class="m">'+ev.month+'</div><div class="d">'+ev.day+'</div></div>'+
+      '<div class="cal-body"><div class="cal-title">'+ev.title+'</div>'+
+      '<div class="cal-sub">'+tags+ev.sub+'</div></div></div>';
+  }).join('');
+
+})();
+</script>
+</body>
+</html>
     --purple:#6d28d9;--purple-soft:#f5f3ff;--purple-line:#c4b5fd;
     --teal:#0d7490;--teal-soft:#ecfeff;--teal-line:#67e8f9;
     --shadow-sm:0 1px 3px rgba(0,0,0,.07),0 1px 2px rgba(0,0,0,.05);
